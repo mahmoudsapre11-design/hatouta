@@ -1,0 +1,4753 @@
+{
+  "info": {
+    "name": "Hekaya Bismak API",
+    "_postman_id": "86b4d19f-ef94-48de-a2c6-bba805e9662e",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "حكاية باسمك — personalized audio stories for children.\n\n1) Start the API (`npm run start:dev`) and seed (`npm run db:seed`).\n2) Open **⭐ Gift code by e-mail** and run its requests in order.\n3) Every response is `{ success, data, meta? }`. The token is saved automatically by the login requests (collection variable `accessToken`).\n\nDemo accounts: admin@hekaya.local / Admin@12345 · editor@hekaya.local / Editor@12345 · narrator1@hekaya.local / Narrator@12345 · parent@hekaya.local / Parent@12345 · school@hekaya.local / School@12345"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "refreshToken",
+      "value": ""
+    },
+    {
+      "key": "giftRecipientEmail",
+      "value": "friend@example.com"
+    },
+    {
+      "key": "giftCode",
+      "value": ""
+    },
+    {
+      "key": "giftCardId",
+      "value": ""
+    },
+    {
+      "key": "childId",
+      "value": ""
+    },
+    {
+      "key": "templateId",
+      "value": ""
+    },
+    {
+      "key": "narratorId",
+      "value": ""
+    },
+    {
+      "key": "interestId",
+      "value": ""
+    },
+    {
+      "key": "planSingleId",
+      "value": ""
+    },
+    {
+      "key": "planMonthlyId",
+      "value": ""
+    },
+    {
+      "key": "planCardId",
+      "value": ""
+    },
+    {
+      "key": "planSchoolId",
+      "value": ""
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    },
+    {
+      "key": "requestId",
+      "value": ""
+    },
+    {
+      "key": "storyId",
+      "value": ""
+    },
+    {
+      "key": "addressId",
+      "value": ""
+    },
+    {
+      "key": "subscriptionId",
+      "value": ""
+    },
+    {
+      "key": "printCardId",
+      "value": ""
+    },
+    {
+      "key": "classroomId",
+      "value": ""
+    },
+    {
+      "key": "schoolId",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "notificationId",
+      "value": ""
+    },
+    {
+      "key": "sessionId",
+      "value": ""
+    },
+    {
+      "key": "shareId",
+      "value": ""
+    },
+    {
+      "key": "categoryId",
+      "value": ""
+    },
+    {
+      "key": "musicId",
+      "value": ""
+    },
+    {
+      "key": "planId",
+      "value": ""
+    },
+    {
+      "key": "id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "⭐ Gift code by e-mail (try this first)",
+      "description": "Buy a gift for somebody else → the recipient receives the CODE BY E-MAIL → re-send it → redeem it.\n\nWhere to see the e-mail: run `npm run infra:up`, keep SMTP_HOST=localhost / SMTP_PORT=1025 in .env, and open **Mailpit: http://localhost:8025**. (Without SMTP_HOST the e-mail text is printed in the API console instead.)\n\nRun the requests in order. Change the collection variable `giftRecipientEmail` to send to another address.",
+      "item": [
+        {
+          "name": "1. Login as parent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"parent@hekaya.local\",\n  \"password\": \"Parent@12345\",\n  \"deviceName\": \"Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json().data;",
+                  "pm.collectionVariables.set('accessToken', j.accessToken);",
+                  "pm.collectionVariables.set('refreshToken', j.refreshToken);",
+                  "pm.test('logged in as ' + j.user.role, () => pm.expect(j.accessToken).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. List plans (saves planSingleId)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/plans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "plans"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json().data;",
+                  "const by = c => (d.find(p => p.code === c) || {}).id;",
+                  "pm.collectionVariables.set('planSingleId', by('single'));",
+                  "pm.collectionVariables.set('planMonthlyId', by('monthly'));",
+                  "pm.collectionVariables.set('planCardId', by('card'));",
+                  "pm.collectionVariables.set('planSchoolId', by('school-20'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Create order: a gift story for someone else",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [{\n      \"planId\": {{planSingleId}},\n      \"quantity\": 1,\n      \"gift\": {\n        \"recipientName\": \"Layla’s mum\",\n        \"recipientEmail\": \"{{giftRecipientEmail}}\",\n        \"message\": \"Happy birthday Layla, with love from Grandma\"\n      }\n    }]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: parent, school_admin"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json().data; if (r && r.id) pm.collectionVariables.set('orderId', r.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Pay the order → the e-mail is queued after the payment commits",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/:id/pay",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                ":id",
+                "pay"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{orderId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Sandbox payment (always succeeds). The response contains `giftCards[0].code`; the e-mail with the same code is sent to `giftRecipientEmail` by the background worker.\n\nRoles: parent, school_admin"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json().data;",
+                  "if (r && r.giftCards && r.giftCards.length) { pm.collectionVariables.set('giftCode', r.giftCards[0].code); pm.collectionVariables.set('giftCardId', r.giftCards[0].id); }",
+                  "pm.test('order is paid', () => pm.expect(r.status).to.eql('paid'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. My gift cards (status active)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gifts/sent",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gifts",
+                "sent"
+              ]
+            },
+            "description": "A gift card is BOUGHT with `POST /orders` (order item with a `gift` object) and paid with `POST /orders/{id}/pay`. When `gift.recipientEmail` was given, the code is e-mailed to the recipient automatically after the payment. This list shows every card with its status: `active`, `redeemed`, `expired`, `cancelled`.\n\nRoles: parent"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json().data; const g = d.find(x => x.status === 'active'); if (g) { pm.collectionVariables.set('giftCardId', g.id); pm.collectionVariables.set('giftCode', g.code); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Re-send the e-mail (optionally to a NEW address)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/gifts/:id/resend",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gifts",
+                ":id",
+                "resend"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{giftCardId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipientEmail\": \"{{giftRecipientEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Sends the code e-mail again (lost e-mail, wrong address, spam folder). Pass `recipientEmail` to send to a NEW address: the card is updated. Only the purchaser can do it, only while the card is `active` and not expired. Limited to 5 per hour.\n\nRoles: parent"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('queued', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7. Redeem the code (gives +1 story credit)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/gifts/redeem",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gifts",
+                "redeem"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{giftCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Turns the code into a story credit (single story) or into a subscription for `childId` (subscription gift). One transaction: two people typing the same code at the same instant cannot both win. Limited to 5 attempts per minute so codes cannot be guessed.\n\nRoles: parent"
+          }
+        },
+        {
+          "name": "8. Credit balance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/credits/balance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "credits",
+                "balance"
+              ]
+            },
+            "description": "Roles: parent, school_admin"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Story production flow (parent → editor → narrator → editor → parent)",
+      "item": [
+        {
+          "name": "1. Parent: login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"parent@hekaya.local\",\n  \"password\": \"Parent@12345\",\n  \"deviceName\": \"Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json().data;",
+                  "pm.collectionVariables.set('accessToken', j.accessToken);",
+                  "pm.collectionVariables.set('refreshToken', j.refreshToken);",
+                  "pm.test('logged in as ' + j.user.role, () => pm.expect(j.accessToken).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Parent: my children",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/children",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "children"
+              ]
+            },
+            "description": "Roles: parent"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json().data; if (d.length) pm.collectionVariables.set('childId', d[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Templates for the child (saves templateId)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/templates?page=1&limit=1&search=string&categoryId=1&age=0&locale=ar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "templates"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "string",
+                  "disabled": true
+                },
+                {
+                  "key": "categoryId",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "age",
+                  "value": "0",
+                  "disabled": true
+                },
+                {
+                  "key": "locale",
+                  "value": "ar",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json().data; if (d.length) pm.collectionVariables.set('templateId', d[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Narrators (saves narratorId)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/narrators",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "narrators"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json().data; if (d.length) pm.collectionVariables.set('narratorId', d[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Parent: make my story (spends a credit)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "requests"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childId\": {{childId}},\n  \"templateId\": {{templateId}},\n  \"narratorId\": {{narratorId}},\n  \"durationMinutes\": 5,\n  \"dedication\": \"To Layla, with love\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: parent, school_admin"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json().data; if (r && r.id) pm.collectionVariables.set('requestId', r.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Editor: login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"editor@hekaya.local\",\n  \"password\": \"Editor@12345\",\n  \"deviceName\": \"Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json().data;",
+                  "pm.collectionVariables.set('accessToken', j.accessToken);",
+                  "pm.collectionVariables.set('refreshToken', j.refreshToken);",
+                  "pm.test('logged in as ' + j.user.role, () => pm.expect(j.accessToken).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7. Editor: queue (saves requestId)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/production/queue?page=1&limit=1&search=string&status=script_review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "production",
+                "queue"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "string",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "script_review",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Roles: editor, admin, narrator"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json().data; if (d.length) pm.collectionVariables.set('requestId', d[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8. Editor: approve script",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/production/requests/:id/script/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "production",
+                "requests",
+                ":id",
+                "script",
+                "approve"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{requestId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Looks good\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: editor, admin"
+          }
+        },
+        {
+          "name": "9. Narrator: login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"narrator1@hekaya.local\",\n  \"password\": \"Narrator@12345\",\n  \"deviceName\": \"Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json().data;",
+                  "pm.collectionVariables.set('accessToken', j.accessToken);",
+                  "pm.collectionVariables.set('refreshToken', j.refreshToken);",
+                  "pm.test('logged in as ' + j.user.role, () => pm.expect(j.accessToken).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10. Narrator: upload recording (choose a small .mp3 in \"file\")",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/production/requests/:id/audio",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "production",
+                "requests",
+                ":id",
+                "audio"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{requestId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "durationSeconds",
+                  "value": "240",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Roles: narrator"
+          }
+        },
+        {
+          "name": "11. Editor: login again",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"editor@hekaya.local\",\n  \"password\": \"Editor@12345\",\n  \"deviceName\": \"Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json().data;",
+                  "pm.collectionVariables.set('accessToken', j.accessToken);",
+                  "pm.collectionVariables.set('refreshToken', j.refreshToken);",
+                  "pm.test('logged in as ' + j.user.role, () => pm.expect(j.accessToken).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12. Editor: approve audio → story published + e-mail to parent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/production/requests/:id/audio/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "production",
+                "requests",
+                ":id",
+                "audio",
+                "approve"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{requestId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Great voice\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: editor, admin"
+          }
+        },
+        {
+          "name": "13. Parent: login again",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"parent@hekaya.local\",\n  \"password\": \"Parent@12345\",\n  \"deviceName\": \"Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json().data;",
+                  "pm.collectionVariables.set('accessToken', j.accessToken);",
+                  "pm.collectionVariables.set('refreshToken', j.refreshToken);",
+                  "pm.test('logged in as ' + j.user.role, () => pm.expect(j.accessToken).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14. Parent: my library (saves storyId)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stories?page=1&limit=1&search=string&childId={{childId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stories"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "string",
+                  "disabled": true
+                },
+                {
+                  "key": "childId",
+                  "value": "{{childId}}",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Roles: parent, school_admin, admin"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json().data; if (d.length) pm.collectionVariables.set('storyId', d[0].id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Dashboard · Admin",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "stats"
+              ]
+            },
+            "description": "Roles: admin"
+          }
+        },
+        {
+          "name": "Users · Admin",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users?page=1&limit=1&search=string&role=parent&banned=False",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "string",
+                  "disabled": true
+                },
+                {
+                  "key": "role",
+                  "value": "parent",
+                  "disabled": true
+                },
+                {
+                  "key": "banned",
+                  "value": "False",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Roles: admin"
+          }
+        },
+        {
+          "name": "Create staff · Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/staff",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "staff"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"parent@hekaya.local\",\n  \"name\": \"Demo Parent\",\n  \"password\": \"Parent@12345\",\n  \"role\": \"NARRATOR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: admin"
+          }
+        },
+        {
+          "name": "Ban · Admin",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/:id/ban",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                ":id",
+                "ban"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{userId}}"
+                }
+              ]
+            },
+            "description": "Roles: admin"
+          }
+        },
+        {
+          "name": "Unban · Admin",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/:id/unban",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                ":id",
+                "unban"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{userId}}"
+                }
+              ]
+            },
+            "description": "Roles: admin"
+          }
+        },
+        {
+          "name": "Nightly · Admin",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/maintenance/nightly",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "maintenance",
+                "nightly"
+              ]
+            },
+            "description": "Roles: admin"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login as ADMIN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@hekaya.local\",\n  \"password\": \"Admin@12345\",\n  \"deviceName\": \"Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json().data;",
+                  "pm.collectionVariables.set('accessToken', j.accessToken);",
+                  "pm.collectionVariables.set('refreshToken', j.refreshToken);",
+                  "pm.test('logged in as ' + j.user.role, () => pm.expect(j.accessToken).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login as EDITOR",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"editor@hekaya.local\",\n  \"password\": \"Editor@12345\",\n  \"deviceName\": \"Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json().data;",
+                  "pm.collectionVariables.set('accessToken', j.accessToken);",
+                  "pm.collectionVariables.set('refreshToken', j.refreshToken);",
+                  "pm.test('logged in as ' + j.user.role, () => pm.expect(j.accessToken).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login as NARRATOR",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"narrator1@hekaya.local\",\n  \"password\": \"Narrator@12345\",\n  \"deviceName\": \"Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json().data;",
+                  "pm.collectionVariables.set('accessToken', j.accessToken);",
+                  "pm.collectionVariables.set('refreshToken', j.refreshToken);",
+                  "pm.test('logged in as ' + j.user.role, () => pm.expect(j.accessToken).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login as PARENT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"parent@hekaya.local\",\n  \"password\": \"Parent@12345\",\n  \"deviceName\": \"Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json().data;",
+                  "pm.collectionVariables.set('accessToken', j.accessToken);",
+                  "pm.collectionVariables.set('refreshToken', j.refreshToken);",
+                  "pm.test('logged in as ' + j.user.role, () => pm.expect(j.accessToken).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login as SCHOOL ADMIN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"school@hekaya.local\",\n  \"password\": \"School@12345\",\n  \"deviceName\": \"Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json().data;",
+                  "pm.collectionVariables.set('accessToken', j.accessToken);",
+                  "pm.collectionVariables.set('refreshToken', j.refreshToken);",
+                  "pm.test('logged in as ' + j.user.role, () => pm.expect(j.accessToken).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register · Auth",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"parent@hekaya.local\",\n  \"password\": \"Parent@12345\",\n  \"name\": \"Demo Parent\",\n  \"role\": \"PARENT\",\n  \"locale\": \"ar\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Refresh · Auth",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json().data;",
+                  "pm.collectionVariables.set('accessToken', j.accessToken);",
+                  "pm.collectionVariables.set('refreshToken', j.refreshToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout · Auth",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Logout all · Auth",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout-all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout-all"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List sessions · Auth",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "sessions"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Revoke session · Auth",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/sessions/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "sessions",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{sessionId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Forgot password · Auth",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "forgot-password"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"parent@hekaya.local\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reset password · Auth",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "reset-password"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"PASTE-RESET-TOKEN\",\n  \"newPassword\": \"NewPass@12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Change password · Auth",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/change-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "change-password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Parent@12345\",\n  \"newPassword\": \"NewPass@12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalog",
+      "item": [
+        {
+          "name": "Categories · Catalog",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Interests · Catalog",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/interests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interests"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json().data; if (d.length) pm.collectionVariables.set('interestId', d[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Narrators · Catalog",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/narrators",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "narrators"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json().data; if (d.length) pm.collectionVariables.set('narratorId', d[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Music · Catalog",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/music",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "music"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Plans · Catalog",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/plans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "plans"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json().data;",
+                  "const by = c => (d.find(p => p.code === c) || {}).id;",
+                  "pm.collectionVariables.set('planSingleId', by('single'));",
+                  "pm.collectionVariables.set('planMonthlyId', by('monthly'));",
+                  "pm.collectionVariables.set('planCardId', by('card'));",
+                  "pm.collectionVariables.set('planSchoolId', by('school-20'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Templates · Catalog",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/templates?page=1&limit=1&search=string&categoryId=1&age=0&locale=ar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "templates"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "string",
+                  "disabled": true
+                },
+                {
+                  "key": "categoryId",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "age",
+                  "value": "0",
+                  "disabled": true
+                },
+                {
+                  "key": "locale",
+                  "value": "ar",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json().data; if (d.length) pm.collectionVariables.set('templateId', d[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Template · Catalog",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/templates/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "templates",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{templateId}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalog (staff)",
+      "item": [
+        {
+          "name": "Create category · Catalog (staff)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/manage/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "manage",
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Parent\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: admin"
+          }
+        },
+        {
+          "name": "Update category · Catalog (staff)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/manage/categories/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "manage",
+                "categories",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{categoryId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: admin"
+          }
+        },
+        {
+          "name": "Create interest · Catalog (staff)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/manage/interests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "manage",
+                "interests"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Parent\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: admin"
+          }
+        },
+        {
+          "name": "Create plan · Catalog (staff)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/manage/plans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "manage",
+                "plans"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{giftCode}}\",\n  \"kind\": \"single_story\",\n  \"name\": \"Demo Parent\",\n  \"price\": 9.9\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: admin"
+          }
+        },
+        {
+          "name": "Update plan · Catalog (staff)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/manage/plans/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "manage",
+                "plans",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{planId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: admin"
+          }
+        },
+        {
+          "name": "Create template · Catalog (staff)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/manage/templates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "manage",
+                "templates"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": 1,\n  \"title\": \"string\",\n  \"summary\": \"string\",\n  \"body\": \"string\",\n  \"locale\": \"ar\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: admin, editor"
+          }
+        },
+        {
+          "name": "Template · Catalog (staff)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/manage/templates/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "manage",
+                "templates",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{templateId}}"
+                }
+              ]
+            },
+            "description": "Roles: admin, editor"
+          }
+        },
+        {
+          "name": "Update template · Catalog (staff)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/manage/templates/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "manage",
+                "templates",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{templateId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: admin, editor"
+          }
+        },
+        {
+          "name": "Create music · Catalog (staff)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/manage/music",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "manage",
+                "music"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "name",
+                  "value": "Demo Parent",
+                  "type": "text"
+                },
+                {
+                  "key": "mood",
+                  "value": "string",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Roles: admin"
+          }
+        },
+        {
+          "name": "Sample · Catalog (staff)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/manage/narrators/:id/sample",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "manage",
+                "narrators",
+                ":id",
+                "sample"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{narratorId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "Roles: admin"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Children",
+      "item": [
+        {
+          "name": "Create · Children",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/children",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "children"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Parent\",\n  \"birthYear\": 2021,\n  \"petName\": \"string\",\n  \"parentalConsent\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: parent"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('childId', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List · Children",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/children",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "children"
+              ]
+            },
+            "description": "Roles: parent"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json().data; if (d.length) pm.collectionVariables.set('childId', d[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get · Children",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/children/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "children",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{childId}}"
+                }
+              ]
+            },
+            "description": "Roles: parent"
+          }
+        },
+        {
+          "name": "Update · Children",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/children/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "children",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{childId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"petName\": \"string\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: parent"
+          }
+        },
+        {
+          "name": "Remove · Children",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/children/:id?eraseContent=False",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "children",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{childId}}"
+                }
+              ],
+              "query": [
+                {
+                  "key": "eraseContent",
+                  "value": "False",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Roles: parent"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Credits",
+      "item": [
+        {
+          "name": "Balance · Credits",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/credits/balance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "credits",
+                "balance"
+              ]
+            },
+            "description": "Roles: parent, school_admin"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gift cards",
+      "item": [
+        {
+          "name": "Gift cards I bought (with their codes)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gifts/sent",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gifts",
+                "sent"
+              ]
+            },
+            "description": "A gift card is BOUGHT with `POST /orders` (order item with a `gift` object) and paid with `POST /orders/{id}/pay`. When `gift.recipientEmail` was given, the code is e-mailed to the recipient automatically after the payment. This list shows every card with its status: `active`, `redeemed`, `expired`, `cancelled`.\n\nRoles: parent"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json().data; const g = d.find(x => x.status === 'active'); if (g) { pm.collectionVariables.set('giftCardId', g.id); pm.collectionVariables.set('giftCode', g.code); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Re-send the gift e-mail",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/gifts/:id/resend",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gifts",
+                ":id",
+                "resend"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{giftCardId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipientEmail\": \"grandma@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Sends the code e-mail again (lost e-mail, wrong address, spam folder). Pass `recipientEmail` to send to a NEW address: the card is updated. Only the purchaser can do it, only while the card is `active` and not expired. Limited to 5 per hour.\n\nRoles: parent"
+          }
+        },
+        {
+          "name": "Redeem a gift code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/gifts/redeem",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gifts",
+                "redeem"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"HB-7KQ2-M9XA-4TDE\",\n  \"childId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Turns the code into a story credit (single story) or into a subscription for `childId` (subscription gift). One transaction: two people typing the same code at the same instant cannot both win. Limited to 5 attempts per minute so codes cannot be guessed.\n\nRoles: parent"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health · Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "List · Notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications?page=1&limit=1&search=string&unread=False",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "string",
+                  "disabled": true
+                },
+                {
+                  "key": "unread",
+                  "value": "False",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Unread count · Notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/unread-count",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "unread-count"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Read all · Notifications",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/read-all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "read-all"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Read · Notifications",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/:id/read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                ":id",
+                "read"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{notificationId}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Create · Orders",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [{\n      \"planId\": {{planSingleId}},\n      \"quantity\": 1,\n      \"childId\": {{childId}},\n      \"storyId\": {{storyId}},\n      \"addressId\": {{addressId}},\n      \"gift\": {\n        \"recipientName\": \"Layla’s mum\",\n        \"recipientEmail\": \"mum@example.com\",\n        \"message\": \"Happy birthday Layla, with love from Grandma\"\n      }\n    }]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: parent, school_admin"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json().data; if (r && r.id) pm.collectionVariables.set('orderId', r.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List · Orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders?page=1&limit=1&search=string&status=pending",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "string",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "pending",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Roles: parent, school_admin"
+          }
+        },
+        {
+          "name": "Get · Orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{orderId}}"
+                }
+              ]
+            },
+            "description": "Roles: parent, school_admin"
+          }
+        },
+        {
+          "name": "Pay · Orders",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/:id/pay",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                ":id",
+                "pay"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{orderId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: parent, school_admin"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json().data;",
+                  "if (r && r.giftCards && r.giftCards.length) { pm.collectionVariables.set('giftCode', r.giftCards[0].code); pm.collectionVariables.set('giftCardId', r.giftCards[0].id); }",
+                  "pm.test('order is paid', () => pm.expect(r.status).to.eql('paid'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel · Orders",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/:id/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                ":id",
+                "cancel"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{orderId}}"
+                }
+              ]
+            },
+            "description": "Roles: parent, school_admin"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shipping addresses",
+      "item": [
+        {
+          "name": "Create · Shipping addresses",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/addresses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "addresses"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipientName\": \"Layla’s mum\",\n  \"phone\": \"+963 944 000 000\",\n  \"country\": \"Syria\",\n  \"city\": \"Damascus\",\n  \"line1\": \"Street 1, Building 2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: parent, school_admin"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('addressId', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List · Shipping addresses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/addresses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "addresses"
+              ]
+            },
+            "description": "Roles: parent, school_admin"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json().data; if (d.length) pm.collectionVariables.set('addressId', d[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove · Shipping addresses",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/addresses/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "addresses",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{addressId}}"
+                }
+              ]
+            },
+            "description": "Roles: parent, school_admin"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "Webhook · Payments",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/payments/webhook",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "payments",
+                "webhook"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Printed cards (QR)",
+      "item": [
+        {
+          "name": "Mine · Printed cards (QR)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/print-cards/mine?page=1&limit=1&search=string&status=awaiting_payment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "print-cards",
+                "mine"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "string",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "awaiting_payment",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Roles: parent, school_admin"
+          }
+        },
+        {
+          "name": "Qr · Printed cards (QR)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/print-cards/:id/qr.svg",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "print-cards",
+                ":id",
+                "qr.svg"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{printCardId}}"
+                }
+              ]
+            },
+            "description": "Roles: parent, school_admin"
+          }
+        },
+        {
+          "name": "Revoke · Printed cards (QR)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/print-cards/:id/revoke",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "print-cards",
+                ":id",
+                "revoke"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{printCardId}}"
+                }
+              ]
+            },
+            "description": "Roles: parent, school_admin"
+          }
+        },
+        {
+          "name": "List · Printed cards (QR)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/print-cards?page=1&limit=1&search=string&status=awaiting_payment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "print-cards"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "string",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "awaiting_payment",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Roles: admin"
+          }
+        },
+        {
+          "name": "Update · Printed cards (QR)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/print-cards/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "print-cards",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{printCardId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"queued\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: admin"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public links",
+      "item": [
+        {
+          "name": "Scan · Public links",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/q/:token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "q",
+                ":token"
+              ],
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "PASTE-TOKEN"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Audio · Public links",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/q/:token/audio",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "q",
+                ":token",
+                "audio"
+              ],
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "PASTE-TOKEN"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Cover · Public links",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/q/:token/cover",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "q",
+                ":token",
+                "cover"
+              ],
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "PASTE-TOKEN"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Open · Public links",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shared/:token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "shared",
+                ":token"
+              ],
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "PASTE-TOKEN"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Audio · Public links",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shared/:token/audio",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "shared",
+                ":token",
+                "audio"
+              ],
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "PASTE-TOKEN"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Cover · Public links",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shared/:token/cover",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "shared",
+                ":token",
+                "cover"
+              ],
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "PASTE-TOKEN"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Production",
+      "item": [
+        {
+          "name": "Queue · Production",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/production/queue?page=1&limit=1&search=string&status=script_review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "production",
+                "queue"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "string",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "script_review",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Roles: editor, admin, narrator"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json().data; if (d.length) pm.collectionVariables.set('requestId', d[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Job · Production",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/production/requests/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "production",
+                "requests",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{requestId}}"
+                }
+              ]
+            },
+            "description": "Roles: editor, admin, narrator"
+          }
+        },
+        {
+          "name": "Edit script · Production",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/production/requests/:id/script",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "production",
+                "requests",
+                ":id",
+                "script"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{requestId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scriptText\": \"PASTE a script of at least 50 characters here ......................\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: editor, admin"
+          }
+        },
+        {
+          "name": "Approve script · Production",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/production/requests/:id/script/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "production",
+                "requests",
+                ":id",
+                "script",
+                "approve"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{requestId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: editor, admin"
+          }
+        },
+        {
+          "name": "Upload audio · Production",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/production/requests/:id/audio",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "production",
+                "requests",
+                ":id",
+                "audio"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{requestId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "durationSeconds",
+                  "value": "240",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Roles: narrator"
+          }
+        },
+        {
+          "name": "Listen · Production",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/production/requests/:id/audio",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "production",
+                "requests",
+                ":id",
+                "audio"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{requestId}}"
+                }
+              ]
+            },
+            "description": "Roles: editor, admin, narrator"
+          }
+        },
+        {
+          "name": "Approve audio · Production",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/production/requests/:id/audio/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "production",
+                "requests",
+                ":id",
+                "audio",
+                "approve"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{requestId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: editor, admin"
+          }
+        },
+        {
+          "name": "Reject audio · Production",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/production/requests/:id/audio/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "production",
+                "requests",
+                ":id",
+                "audio",
+                "reject"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{requestId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Looks good\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: editor, admin"
+          }
+        },
+        {
+          "name": "Cover · Production",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/production/stories/:id/cover",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "production",
+                "stories",
+                ":id",
+                "cover"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{storyId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "coverStyle",
+                  "value": "string",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Roles: editor, admin"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Story requests",
+      "item": [
+        {
+          "name": "Create · Story requests",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "requests"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childId\": {{childId}},\n  \"templateId\": {{templateId}},\n  \"narratorId\": {{narratorId}},\n  \"musicId\": {{musicId}},\n  \"durationMinutes\": 5,\n  \"friendName\": \"string\",\n  \"petName\": \"string\",\n  \"dedication\": \"To Layla, with love\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: parent, school_admin"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json().data; if (r && r.id) pm.collectionVariables.set('requestId', r.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List · Story requests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/requests?page=1&limit=1&search=string&status=draft&childId={{childId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "requests"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "string",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "draft",
+                  "disabled": true
+                },
+                {
+                  "key": "childId",
+                  "value": "{{childId}}",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Roles: parent, school_admin"
+          }
+        },
+        {
+          "name": "Get · Story requests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/requests/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "requests",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{requestId}}"
+                }
+              ]
+            },
+            "description": "Roles: parent, school_admin"
+          }
+        },
+        {
+          "name": "Submit · Story requests",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/requests/:id/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "requests",
+                ":id",
+                "submit"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{requestId}}"
+                }
+              ]
+            },
+            "description": "Roles: parent, school_admin"
+          }
+        },
+        {
+          "name": "Cancel · Story requests",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/requests/:id/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "requests",
+                ":id",
+                "cancel"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{requestId}}"
+                }
+              ]
+            },
+            "description": "Roles: parent, school_admin"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Schools & nurseries",
+      "item": [
+        {
+          "name": "Create · Schools & nurseries",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/schools",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "schools"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Parent\",\n  \"type\": \"school\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: school_admin"
+          }
+        },
+        {
+          "name": "Mine · Schools & nurseries",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/schools/mine",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "schools",
+                "mine"
+              ]
+            },
+            "description": "Roles: school_admin"
+          }
+        },
+        {
+          "name": "Add class · Schools & nurseries",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/schools/:id/classrooms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "schools",
+                ":id",
+                "classrooms"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{schoolId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Parent\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: school_admin"
+          }
+        },
+        {
+          "name": "Classes · Schools & nurseries",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/schools/:id/classrooms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "schools",
+                ":id",
+                "classrooms"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{schoolId}}"
+                }
+              ]
+            },
+            "description": "Roles: school_admin"
+          }
+        },
+        {
+          "name": "Remove class · Schools & nurseries",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/classrooms/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "classrooms",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{classroomId}}"
+                }
+              ]
+            },
+            "description": "Roles: school_admin"
+          }
+        },
+        {
+          "name": "Assign · Schools & nurseries",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/classrooms/:id/stories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "classrooms",
+                ":id",
+                "stories"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{classroomId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"storyId\": {{storyId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: school_admin"
+          }
+        },
+        {
+          "name": "Stories · Schools & nurseries",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/classrooms/:id/stories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "classrooms",
+                ":id",
+                "stories"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{classroomId}}"
+                }
+              ]
+            },
+            "description": "Roles: school_admin"
+          }
+        },
+        {
+          "name": "Unassign · Schools & nurseries",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/classrooms/:id/stories/:storyId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "classrooms",
+                ":id",
+                "stories",
+                ":storyId"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{classroomId}}"
+                },
+                {
+                  "key": "storyId",
+                  "value": "{{storyId}}"
+                }
+              ]
+            },
+            "description": "Roles: school_admin"
+          }
+        },
+        {
+          "name": "All · Schools & nurseries",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/manage/schools?page=1&limit=1&search=string&status=pending",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "manage",
+                "schools"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "string",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "pending",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Roles: admin"
+          }
+        },
+        {
+          "name": "Approve · Schools & nurseries",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/manage/schools/:id/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "manage",
+                "schools",
+                ":id",
+                "approve"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{schoolId}}"
+                }
+              ]
+            },
+            "description": "Roles: admin"
+          }
+        },
+        {
+          "name": "Suspend · Schools & nurseries",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/manage/schools/:id/suspend",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "manage",
+                "schools",
+                ":id",
+                "suspend"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{schoolId}}"
+                }
+              ]
+            },
+            "description": "Roles: admin"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stories (library)",
+      "item": [
+        {
+          "name": "Library · Stories (library)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stories?page=1&limit=1&search=string&childId={{childId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stories"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "string",
+                  "disabled": true
+                },
+                {
+                  "key": "childId",
+                  "value": "{{childId}}",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Roles: parent, school_admin, admin"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json().data; if (d.length) pm.collectionVariables.set('storyId', d[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Revoke share · Stories (library)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stories/shares/:shareId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stories",
+                "shares",
+                ":shareId"
+              ],
+              "variable": [
+                {
+                  "key": "shareId",
+                  "value": "{{shareId}}"
+                }
+              ]
+            },
+            "description": "Roles: parent, school_admin, admin"
+          }
+        },
+        {
+          "name": "Get · Stories (library)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stories/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stories",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{storyId}}"
+                }
+              ]
+            },
+            "description": "Roles: parent, school_admin, admin"
+          }
+        },
+        {
+          "name": "Audio · Stories (library)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stories/:id/audio",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stories",
+                ":id",
+                "audio"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{storyId}}"
+                }
+              ]
+            },
+            "description": "Roles: parent, school_admin, admin"
+          }
+        },
+        {
+          "name": "Cover · Stories (library)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stories/:id/cover",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stories",
+                ":id",
+                "cover"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{storyId}}"
+                }
+              ]
+            },
+            "description": "Roles: parent, school_admin, admin"
+          }
+        },
+        {
+          "name": "Rate · Stories (library)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stories/:id/rate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stories",
+                ":id",
+                "rate"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{storyId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: parent, school_admin, admin"
+          }
+        },
+        {
+          "name": "Listen · Stories (library)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stories/:id/listen",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stories",
+                ":id",
+                "listen"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{storyId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"via\": \"app\",\n  \"childId\": {{childId}},\n  \"seconds\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: parent, school_admin, admin"
+          }
+        },
+        {
+          "name": "Share · Stories (library)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stories/:id/share",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stories",
+                ":id",
+                "share"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{storyId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: parent, school_admin, admin"
+          }
+        },
+        {
+          "name": "Shares · Stories (library)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stories/:id/shares",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stories",
+                ":id",
+                "shares"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{storyId}}"
+                }
+              ]
+            },
+            "description": "Roles: parent, school_admin, admin"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Subscriptions",
+      "item": [
+        {
+          "name": "List · Subscriptions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/subscriptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subscriptions"
+              ]
+            },
+            "description": "Roles: parent"
+          }
+        },
+        {
+          "name": "Get · Subscriptions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/subscriptions/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subscriptions",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{subscriptionId}}"
+                }
+              ]
+            },
+            "description": "Roles: parent"
+          }
+        },
+        {
+          "name": "Update · Subscriptions",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/subscriptions/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subscriptions",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{subscriptionId}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"narratorId\": {{narratorId}},\n  \"categoryId\": 1,\n  \"musicId\": {{musicId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Roles: parent"
+          }
+        },
+        {
+          "name": "Pause · Subscriptions",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/subscriptions/:id/pause",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subscriptions",
+                ":id",
+                "pause"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{subscriptionId}}"
+                }
+              ]
+            },
+            "description": "Roles: parent"
+          }
+        },
+        {
+          "name": "Resume · Subscriptions",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/subscriptions/:id/resume",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subscriptions",
+                ":id",
+                "resume"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{subscriptionId}}"
+                }
+              ]
+            },
+            "description": "Roles: parent"
+          }
+        },
+        {
+          "name": "Cancel · Subscriptions",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/subscriptions/:id/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subscriptions",
+                ":id",
+                "cancel"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{subscriptionId}}"
+                }
+              ]
+            },
+            "description": "Roles: parent"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Me · Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update me · Users",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"locale\": \"ar\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1189 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حكاية باسمك — تحليل النظام و ERD · Hekaya Bismak — System Analysis &amp; ERD</title>
+<style>
+:root{--ink:#15133d;--bg:#fafaff;--card:#fff;--line:#e3e3f0;--accent:#3a2fd1;--gold:#ffc83d;--dim:#767692;--soft:#f1f0ff}
+@media (prefers-color-scheme:dark){:root{--ink:#ececff;--bg:#12112b;--card:#1b1a3d;--line:#2f2e5a;--accent:#9d96ff;--dim:#9a99c0;--soft:#232250}}
+*{box-sizing:border-box} body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font:16px/1.75 "Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,sans-serif}
+body[data-lang=ar] .en{display:none} body[data-lang=en] .ar{display:none}
+header{background:linear-gradient(135deg,#3a2fd1,#5a4cf0);color:#fff;padding:28px 20px 22px}
+header h1{margin:0 0 6px;font-size:1.9rem} header p{margin:0;opacity:.92}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button,a.btn{font:inherit;border:0;border-radius:10px;padding:6px 14px;background:var(--gold);color:#15133d;font-weight:700;cursor:pointer;text-decoration:none}
+nav{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);z-index:5}
+nav .wrap{display:flex;gap:6px 16px;flex-wrap:wrap;padding:8px 18px;font-size:.92rem} nav a{color:var(--accent);text-decoration:none}
+section{margin:34px 0} h2{border-inline-start:6px solid var(--gold);padding-inline-start:12px;font-size:1.5rem;margin:0 0 14px}
+h3{margin:22px 0 8px} h3.grp{color:var(--accent)} h4{margin:0 0 4px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+ul{padding-inline-start:22px;margin:6px 0} li{margin:4px 0}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top} th{background:var(--soft);font-size:.88rem}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.86em;background:var(--soft);padding:1px 5px;border-radius:5px}
+.scroll{overflow-x:auto} .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));gap:14px}
+@media(max-width:560px){.cards{grid-template-columns:1fr}}
+.card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card .desc{margin:2px 0 8px;color:var(--dim);font-size:.92rem}
+table.cols td,table.cols th{padding:4px 7px;font-size:.84rem} .tags{white-space:nowrap}
+.pk{color:#7a5c00} .fk{color:#b00020} .uq{color:#00695c} .dim,.dim *{color:var(--dim)} small{color:var(--dim)}
+.ty{background:none;color:var(--dim)} .uqrow{margin-top:6px;font-size:.84rem}
+.erd{direction:ltr;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;max-height:82vh}
+.erd svg{direction:ltr;unicode-bidi:isolate;width:1260px;max-width:none;height:auto;display:block;margin:0 auto} .erd.fit svg{width:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.88rem;margin:8px 0}
+.k{font-weight:700;text-align:center} .note{background:#fff8e1;color:#4d3b00;border-inline-start:5px solid var(--gold);padding:10px 14px;border-radius:8px;margin:12px 0}
+.relwrap{max-height:420px;overflow:auto} footer{padding:30px 0 50px;color:var(--dim);text-align:center}
+@media print{nav,.bar,button{display:none} .erd{max-height:none} header{color:#000;background:none} body[data-lang] .ar,body[data-lang] .en{display:inline} }
+</style></head>
+<body data-lang="ar">
+<header><div class="wrap">
+<h1><span class="ar">حكاية باسمك — تحليل النظام ومخطط ERD</span><span class="en">Hekaya Bismak — System Analysis &amp; ERD</span></h1>
+<p><span class="ar">قطاع الأطفال والتعليم · قصة صوتية قبل النوم يكون الطفل بطلها، باسمه وأصدقائه (المشروع 13، الخدمات 97–103)</span><span class="en">Children &amp; education · a bedtime audio story where the child is the hero, with his name and friends (project 13, services 97–103)</span></p>
+<div class="bar"><button onclick="setLang('ar')">العربية</button><button onclick="setLang('en')">English</button><button onclick="window.print()">PDF / Print</button></div>
+</div></header>
+<nav><div class="wrap">
+<a href="#actors"><span class="ar">المستخدمون</span><span class="en">Actors</span></a><a href="#fr"><span class="ar">المتطلبات</span><span class="en">Requirements</span></a><a href="#entities"><span class="ar">الكيانات</span><span class="en">Entities</span></a><a href="#reltypes"><span class="ar">العلاقات</span><span class="en">Relations</span></a>
+<a href="#erd">ERD</a><a href="#tables"><span class="ar">الجداول</span><span class="en">Tables</span></a><a href="#fks"><span class="ar">المفاتيح الأجنبية</span><span class="en">Foreign keys</span></a><a href="#states"><span class="ar">الحالات</span><span class="en">States</span></a><a href="#swot"><span class="ar">القوة والضعف</span><span class="en">SWOT</span></a>
+</div></nav>
+<main class="wrap">
+
+<section class="panel"><p><span class="ar">اتبعنا خطوات فصل «تحليل المتطلبات وتصميم ERD» في الدليل: (1) حدد المستخدمين، (2) اكتب المتطلبات الوظيفية، (3) غير الوظيفية، (4) استخرج الكيانات، (5) حدد الصفات، (6) حدد العلاقات. القاعدة الذهبية: إذا تكررت المعلومة في أكثر من جدول فغالباً تحتاج جدولاً مستقلاً وعلاقة (Normalization).</span><span class="en">We followed the steps of the guide’s "Requirements analysis &amp; ERD design" chapter: (1) identify the actors, (2) write the functional requirements, (3) the non-functional ones, (4) extract the entities, (5) define the attributes, (6) define the relationships. Golden rule: if the same information repeats in more than one table, it probably needs its own table and a relation (normalization).</span></p>
+<p><span class="ar">النتيجة: <b>30 جدولاً</b> و<b>58 علاقة (مفتاح أجنبي)</b>. أسماء الجداول والأعمدة مطابقة تماماً لملف <code>prisma/schema.prisma</code> في مشروع الـ src.</span><span class="en">Result: <b>30 tables</b> and <b>58 relationships (foreign keys)</b>. Table and column names match <code>prisma/schema.prisma</code> in the src project exactly.</span></p></section>
+
+<section id="actors"><h2><span class="ar">1) المستخدمون (Actors)</span><span class="en">1) Actors</span></h2><div class="scroll"><table><thead><tr><th><span class="ar">المستخدم</span><span class="en">Actor</span></th><th><span class="ar">ماذا يفعل؟</span><span class="en">What does he do?</span></th></tr></thead><tbody><tr><td><b><span class="ar">ولي الأمر (أب، أم، جد، مغترب، من يحضّر هدية)</span><span class="en">Parent (mum, dad, grandparent, expat, gift buyer)</span></b></td><td><span class="ar">ينشئ ملفات الأطفال، يطلب القصص، يشتري ويشترك ويهدي، يستمع ويشارك.</span><span class="en">Creates child profiles, orders stories, buys / subscribes / gifts, listens and shares.</span></td></tr><tr><td><b><span class="ar">الطفل</span><span class="en">The child</span></b></td><td><span class="ar">لا حساب له: يستمع عبر تطبيق ولي الأمر أو بطاقة QR أو رابط مشاركة (بيانات الطفل حساسة).</span><span class="en">Has no account: listens through the parent’s app, a QR card or a share link (children’s data is sensitive).</span></td></tr><tr><td><b><span class="ar">الراوي</span><span class="en">Narrator</span></b></td><td><span class="ar">يسجّل القصص المسندة إليه ويرفع الصوت.</span><span class="en">Records the stories assigned to him and uploads the audio.</span></td></tr><tr><td><b><span class="ar">المحرر</span><span class="en">Editor</span></b></td><td><span class="ar">يكتب القوالب، يراجع السكريبت والصوت، يرفع الأغلفة المرسومة.</span><span class="en">Writes templates, reviews script and audio, uploads the cover illustrations.</span></td></tr><tr><td><b><span class="ar">مدير مدرسة / حضانة</span><span class="en">School / nursery admin</span></b></td><td><span class="ar">ينشئ المؤسسة والصفوف، يشتري باقات، يطلب قصص القيم ويسندها للصفوف.</span><span class="en">Creates the institution and classrooms, buys packages, orders value stories and assigns them to classes.</span></td></tr><tr><td><b><span class="ar">مدير النظام</span><span class="en">Admin</span></b></td><td><span class="ar">يدير الطاقم والأسعار والحظر وطابور الطباعة ويوافق على المدارس ويرى الإحصاءات.</span><span class="en">Manages staff, prices, bans, the printing queue, approves schools and sees the statistics.</span></td></tr></tbody></table></div></section>
+
+<section id="fr"><h2><span class="ar">2) المتطلبات الوظيفية</span><span class="en">2) Functional requirements</span></h2><div class="panel"><ul><li><span class="ar">ولي الأمر يضيف طفلاً (الاسم، سنة الميلاد، المدينة، الصديق، الحيوان الأليف، الاهتمامات) بعد موافقة صريحة.</span><span class="en">A parent adds a child (name, birth year, city, friend, pet, interests) after explicit consent.</span></li><li><span class="ar">ولي الأمر يحذف ملف الطفل وتُمسح بياناته نهائياً بعد 30 يوماً (واختيارياً قصصه).</span><span class="en">A parent deletes a child profile; the data is permanently erased after 30 days (optionally the stories too).</span></li><li><span class="ar">الجميع يتصفح القوالب حسب النوع والعمر واللغة، ويسمع عينات الرواة والموسيقى.</span><span class="en">Anyone browses templates by type, age and language, and listens to narrator samples and music.</span></li><li><span class="ar">ولي الأمر يملأ نموذج «اصنع القصة»: الطفل، القالب، الراوي، الموسيقى، المدة، الإهداء.</span><span class="en">A parent fills the "make the story" form: child, template, narrator, music, duration, dedication.</span></li><li><span class="ar">النظام يولّد السكريبت آلياً من القالب (أسماء + تذكير/تأنيث) ويصرف رصيد قصة واحداً.</span><span class="en">The system generates the script from the template (names + gender) and spends one story credit.</span></li><li><span class="ar">المحرر يراجع السكريبت ويعدّله ثم يعتمده، فيصل الراوي إشعار.</span><span class="en">The editor reviews / edits and approves the script; the narrator is notified.</span></li><li><span class="ar">الراوي يرفع التسجيل؛ المحرر يعتمده (فتُنشر القصة) أو يرفضه بسبب فيُعاد التسجيل.</span><span class="en">The narrator uploads the recording; the editor approves it (story published) or rejects it with a reason (re-record).</span></li><li><span class="ar">المحرر يرفع غلافاً مرسوماً خاصاً بالقصة.</span><span class="en">The editor uploads a cover illustration for the story.</span></li><li><span class="ar">ولي الأمر يتصفح مكتبته مصنّفة بأسماء الأطفال، ويستمع (مع التقديم/التأخير)، ويقيّم القصة.</span><span class="en">A parent browses the library grouped by child names, listens (with seeking) and rates the story.</span></li><li><span class="ar">ولي الأمر يطلب بطاقة مطبوعة برمز QR تُشحن لعنوانه؛ الإدارة تتابع الطباعة والشحن؛ يمكن إبطال الرمز إن ضاعت.</span><span class="en">A parent orders a printed QR card shipped to an address; admin tracks printing and shipping; the code can be revoked if lost.</span></li><li><span class="ar">ولي الأمر يشارك قصة برابط عائلي مؤقت (للأجداد) يمكن سحبه.</span><span class="en">A parent shares a story via a temporary family link (grandparents) that can be revoked.</span></li><li><span class="ar">ولي الأمر يشتري قصصاً بالقطعة أو يشترك شهرياً (قصة جديدة كل شهر، دون تكرار قالب، مع تفضيلات الراوي والموضوع).</span><span class="en">A parent buys stories one by one or subscribes monthly (a new story each month, never repeating a template, with narrator / theme preferences).</span></li><li><span class="ar">ولي الأمر يوقف الاشتراك مؤقتاً أو يلغيه (يستمر حتى نهاية الفترة المدفوعة).</span><span class="en">A parent pauses or cancels the subscription (it runs to the end of the paid period).</span></li><li><span class="ar">الأجداد/المغتربون يشترون بطاقة هدية بكود، والمستلم يستبدلها برصيد أو اشتراك.</span><span class="en">Grandparents / expats buy a gift card with a code; the recipient redeems it for a credit or a subscription.</span></li><li><span class="ar">المدرسة تسجّل مؤسستها وتنتظر موافقة الإدارة، ثم تنشئ صفوفاً وتشتري باقة وتطلب قصص قيم وسلوك وتسندها لعدة صفوف.</span><span class="en">A school registers, waits for admin approval, then creates classrooms, buys a package, orders value / behaviour stories and assigns them to several classes.</span></li><li><span class="ar">النظام يسلّم قصة الاشتراك الشهرية آلياً كل شهر (مهمة ليلية آمنة التكرار).</span><span class="en">The system delivers the monthly subscription story automatically (nightly job, safe to repeat).</span></li><li><span class="ar">الدفع: طلب بعدة بنود، دفع مرة واحدة، تأكيد عبر webhook موقَّع.</span><span class="en">Payment: a multi-line order, paid exactly once, confirmed through a signed webhook.</span></li><li><span class="ar">الإدارة تنشئ حسابات الطاقم، وتحدّد الأسعار، وتحظر المستخدمين، وتشاهد لوحة الإحصاءات.</span><span class="en">The admin creates staff accounts, sets prices, bans users and sees the statistics dashboard.</span></li></ul></div>
+<h2 style="margin-top:26px"><span class="ar">3) المتطلبات غير الوظيفية</span><span class="en">3) Non-functional requirements</span></h2><div class="panel"><ul><li><span class="ar">الخصوصية: بيانات الأطفال حساسة — حد أدنى من البيانات، موافقة، ملفات خاصة، مسح نهائي.</span><span class="en">Privacy: children’s data is sensitive — data minimisation, consent, private files, permanent erasure.</span></li><li><span class="ar">الأمان: JWT قصير العمر + Refresh دوّار، كشف إعادة استخدام الرمز، حظر فوري، تحديد معدل الطلبات.</span><span class="en">Security: short-lived JWT + rotating refresh token, reuse detection, instant ban, rate limiting.</span></li><li><span class="ar">الجودة: مراجعتان بشريتان (سكريبت وصوت) وسجل قرارات قبل وصول أي قصة للأهل.</span><span class="en">Quality: two human reviews (script and audio) and a decision log before any story reaches parents.</span></li><li><span class="ar">الاتساق عند التزامن: أرصدة لا تصير سالبة، دفع مرة واحدة، هدية تُستبدل مرة واحدة، قصة واحدة شهرياً.</span><span class="en">Consistency under concurrency: credits never negative, one payment, a gift redeemed once, one story per month.</span></li><li><span class="ar">الأداء: بث صوتي يدعم Range، تخزين مؤقت للكتالوج، الإيميل في طابور خلفي.</span><span class="en">Performance: audio streaming with Range support, cached catalogue, e-mail in a background queue.</span></li><li><span class="ar">اللغة: عربية (RTL، مع التذكير/التأنيث) وإنكليزية؛ كل قالب له locale.</span><span class="en">Language: Arabic (RTL, with grammatical gender) and English; every template has a locale.</span></li><li><span class="ar">الكلفة: أتمتة جزء كبير من القصة بقوالب جاهزة؛ البشر يراجعون فقط.</span><span class="en">Cost: most of the story is automated with ready templates; humans only review.</span></li></ul></div></section>
+
+<section id="entities"><h2><span class="ar">4–5) الكيانات والصفات</span><span class="en">4–5) Entities and attributes</span></h2>
+<p><span class="ar">الأسماء في المتطلبات تصبح جداول: (طفل، قالب، راوٍ، قصة، طلب، اشتراك...).</span><span class="en">The nouns in the requirements become tables: (child, template, narrator, story, order, subscription ...).</span></p>
+<div class="scroll"><table><thead><tr><th><span class="ar">الكيان</span><span class="en">Entity</span></th><th><span class="ar">الجدول</span><span class="en">Table</span></th><th><span class="ar">أهم الصفات</span><span class="en">Main attributes</span></th></tr></thead><tbody><tr><td><span class="ar">مستخدم</span><span class="en">User</span></td><td><code>users</code></td><td><span class="ar">الاسم، البريد، الدور</span><span class="en">name, email, role</span></td></tr><tr><td><span class="ar">طفل</span><span class="en">Child</span></td><td><code>children</code></td><td><span class="ar">الاسم، سنة الميلاد، المدينة، الصديق، الحيوان</span><span class="en">name, birth year, city, friend, pet</span></td></tr><tr><td><span class="ar">اهتمام</span><span class="en">Interest</span></td><td><code>interests</code></td><td><span class="ar">الاسم</span><span class="en">name</span></td></tr><tr><td><span class="ar">نوع القصة</span><span class="en">Story category</span></td><td><code>story_categories</code></td><td><span class="ar">الاسم، kind</span><span class="en">name, kind</span></td></tr><tr><td><span class="ar">قالب</span><span class="en">Template</span></td><td><code>story_templates</code></td><td><span class="ar">العنوان، النص، العمر، المدة</span><span class="en">title, body, age range, duration</span></td></tr><tr><td><span class="ar">راوٍ</span><span class="en">Narrator</span></td><td><code>narrators</code></td><td><span class="ar">الاسم، اللهجة، عينة الصوت</span><span class="en">name, dialect, voice sample</span></td></tr><tr><td><span class="ar">موسيقى</span><span class="en">Music</span></td><td><code>music_tracks</code></td><td><span class="ar">الاسم، المزاج</span><span class="en">name, mood</span></td></tr><tr><td><span class="ar">خطة سعر</span><span class="en">Pricing plan</span></td><td><code>pricing_plans</code></td><td><span class="ar">النوع، السعر، عدد القصص</span><span class="en">kind, price, stories included</span></td></tr><tr><td><span class="ar">طلب شراء</span><span class="en">Order</span></td><td><code>orders / order_items</code></td><td><span class="ar">المجموع، الحالة</span><span class="en">total, status</span></td></tr><tr><td><span class="ar">دفعة</span><span class="en">Payment</span></td><td><code>payments</code></td><td><span class="ar">المبلغ، المفتاح الفريد</span><span class="en">amount, idempotency key</span></td></tr><tr><td><span class="ar">رصيد قصص</span><span class="en">Credit</span></td><td><code>credits</code></td><td><span class="ar">الممنوح، المستخدَم، الانتهاء</span><span class="en">granted, used, expiry</span></td></tr><tr><td><span class="ar">اشتراك</span><span class="en">Subscription</span></td><td><code>subscriptions</code></td><td><span class="ar">الفترة، التفضيلات</span><span class="en">period, preferences</span></td></tr><tr><td><span class="ar">بطاقة هدية</span><span class="en">Gift card</span></td><td><code>gift_cards</code></td><td><span class="ar">الكود، المستلم، الانتهاء</span><span class="en">code, recipient, expiry</span></td></tr><tr><td><span class="ar">طلب قصة</span><span class="en">Story request</span></td><td><code>story_requests</code></td><td><span class="ar">الحقول، السكريبت، الحالة</span><span class="en">fields, script, status</span></td></tr><tr><td><span class="ar">قصة</span><span class="en">Story</span></td><td><code>stories</code></td><td><span class="ar">الصوت، الغلاف، المدة</span><span class="en">audio, cover, duration</span></td></tr><tr><td><span class="ar">بطاقة مطبوعة</span><span class="en">Print card</span></td><td><code>print_cards</code></td><td><span class="ar">رمز QR، الحالة، التتبع</span><span class="en">QR token, status, tracking</span></td></tr><tr><td><span class="ar">مشاركة</span><span class="en">Share link</span></td><td><code>story_shares</code></td><td><span class="ar">الرمز المجزّأ، الانتهاء</span><span class="en">hashed token, expiry</span></td></tr><tr><td><span class="ar">مؤسسة / صف</span><span class="en">Organization / classroom</span></td><td><code>organizations / classrooms</code></td><td><span class="ar">الاسم، النوع، الحالة</span><span class="en">name, type, status</span></td></tr></tbody></table></div></section>
+
+<section id="reltypes"><h2><span class="ar">6) أنواع العلاقات</span><span class="en">6) Relationship types</span></h2>
+<div class="scroll"><table><thead><tr><th><span class="ar">النوع</span><span class="en">Type</span></th><th><span class="ar">مثال في النظام</span><span class="en">Example in this system</span></th><th><span class="ar">كيف نُفِّذ</span><span class="en">How it is implemented</span></th></tr></thead><tbody><tr><td dir="ltr"><b>One-to-One (1:1)</b></td><td><span class="ar">قصة ↔ طلب القصة</span><span class="en">story ↔ request</span></td><td><span class="ar">UNIQUE على المفتاح الأجنبي: <code>stories.request_id</code> و<code>subscription_deliveries.request_id</code></span><span class="en">UNIQUE on the foreign key: <code>stories.request_id</code>, <code>subscription_deliveries.request_id</code></span></td></tr><tr><td dir="ltr"><b>One-to-Many (1:N)</b></td><td><span class="ar">ولي أمر ← عدة أطفال، طفل ← عدة قصص</span><span class="en">parent → many children, child → many stories</span></td><td><span class="ar">مفتاح أجنبي في جدول الـ «Many»: <code>children.owner_id</code>، <code>stories.child_id</code></span><span class="en">Foreign key in the "Many" table: <code>children.owner_id</code>, <code>stories.child_id</code></span></td></tr><tr><td dir="ltr"><b>Many-to-Many (M:N)</b></td><td><span class="ar">أطفال ↔ اهتمامات، صفوف ↔ قصص</span><span class="en">children ↔ interests, classrooms ↔ stories</span></td><td><span class="ar">جدول وسيط بمفتاح مركّب: <code>child_interests</code>، <code>classroom_stories</code></span><span class="en">Junction table with a composite key: <code>child_interests</code>, <code>classroom_stories</code></span></td></tr></tbody></table></div>
+<div class="note"><span class="ar">مثال: <b>ولي الأمر</b> ← <code>orders</code> ← <code>order_items</code> ← <code>pricing_plans</code>. بند الطلب يحفظ <b>لقطة السعر</b> (unit_price) بدل الاعتماد على سعر الخطة الحالي.</span><span class="en">Example: <b>parent</b> → <code>orders</code> → <code>order_items</code> → <code>pricing_plans</code>. An order line stores a <b>price snapshot</b> (unit_price) instead of relying on the plan’s current price.</span></div></section>
+
+<section id="erd"><h2>ERD</h2>
+<div class="legend"><span><b class="pk">PK</b> <span class="ar">مفتاح أساسي</span><span class="en">primary key</span></span><span><b class="fk">FK</b> <span class="ar">مفتاح أجنبي</span><span class="en">foreign key</span></span><span><b class="uq">UQ</b> <span class="ar">فريد</span><span class="en">unique</span></span><span>? <span class="ar">يقبل NULL</span><span class="en">nullable</span></span><span><span class="ar">نهاية الخط: ┤ = واحد · قدم الغراب = متعدد · ○ = اختياري</span><span class="en">line ends: ┤ = one · crow’s foot = many · ○ = optional</span></span></div>
+<div class="note"><span class="ar">لوضوح الرسم حُذفت الخطوط المتجهة إلى جدول <code>users</code> (الأعمدة owner_id / user_id / purchaser_id ... مكتوبة كـ FK، وكلها مذكورة في جدول المفاتيح الأجنبية أدناه). يعرض الرسم المفاتيح والأعمدة الأساسية فقط؛ الأعمدة الكاملة في قسم الجداول.</span><span class="en">For readability the lines pointing to <code>users</code> are omitted (owner_id / user_id / purchaser_id ... are drawn as FK columns and every one is listed in the foreign-key table below). The diagram shows keys and main columns only; full columns are in the Tables section.</span></div>
+<p><button onclick="document.querySelector('.erd').classList.toggle('fit')"><span class="ar">ملاءمة العرض / حجم حقيقي</span><span class="en">Fit width / actual size</span></button></p>
+<div class="erd">
+
+<!-- Generated by graphviz version 2.43.0 (0)
+ -->
+<!-- Title: G Pages: 1 -->
+<svg
+ viewBox="0.00 0.00 1260.00 1325.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 1321)">
+<title>G</title>
+<g id="clust1" class="cluster">
+<title>cluster_0</title>
+<path fill="#e8e6ff" fill-opacity="0.250980" stroke="#3a2fd1" stroke-opacity="0.501961" d="M20,-280C20,-280 296,-280 296,-280 302,-280 308,-286 308,-292 308,-292 308,-567 308,-567 308,-573 302,-579 296,-579 296,-579 20,-579 20,-579 14,-579 8,-573 8,-567 8,-567 8,-292 8,-292 8,-286 14,-280 20,-280"/>
+<text text-anchor="middle" x="158" y="-563" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="15.00" fill="#3a2fd1">Identity &amp; notifications</text>
+</g>
+<g id="clust2" class="cluster">
+<title>cluster_1</title>
+<path fill="#e0f7fa" fill-opacity="0.250980" stroke="#00838f" stroke-opacity="0.501961" d="M407,-215C407,-215 732.5,-215 732.5,-215 738.5,-215 744.5,-221 744.5,-227 744.5,-227 744.5,-397 744.5,-397 744.5,-403 738.5,-409 732.5,-409 732.5,-409 407,-409 407,-409 401,-409 395,-403 395,-397 395,-397 395,-227 395,-227 395,-221 401,-215 407,-215"/>
+<text text-anchor="middle" x="569.75" y="-393" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="15.00" fill="#00838f">Children</text>
+</g>
+<g id="clust3" class="cluster">
+<title>cluster_2</title>
+<path fill="#fff3cd" fill-opacity="0.250980" stroke="#b58900" stroke-opacity="0.501961" d="M161.5,-587C161.5,-587 513.5,-587 513.5,-587 519.5,-587 525.5,-593 525.5,-599 525.5,-599 525.5,-960 525.5,-960 525.5,-966 519.5,-972 513.5,-972 513.5,-972 161.5,-972 161.5,-972 155.5,-972 149.5,-966 149.5,-960 149.5,-960 149.5,-599 149.5,-599 149.5,-593 155.5,-587 161.5,-587"/>
+<text text-anchor="middle" x="337.5" y="-956" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="15.00" fill="#b58900">Catalogue</text>
+</g>
+<g id="clust4" class="cluster">
+<title>cluster_3</title>
+<path fill="#fde2e4" fill-opacity="0.250980" stroke="#c2185b" stroke-opacity="0.501961" d="M371,-985C371,-985 1215,-985 1215,-985 1221,-985 1227,-991 1227,-997 1227,-997 1227,-1297 1227,-1297 1227,-1303 1221,-1309 1215,-1309 1215,-1309 371,-1309 371,-1309 365,-1309 359,-1303 359,-1297 359,-1297 359,-997 359,-997 359,-991 365,-985 371,-985"/>
+<text text-anchor="middle" x="793" y="-1293" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="15.00" fill="#c2185b">Orders &amp; payments</text>
+</g>
+<g id="clust5" class="cluster">
+<title>cluster_4</title>
+<path fill="#e8f5e9" fill-opacity="0.250980" stroke="#2e7d32" stroke-opacity="0.501961" d="M618.5,-713C618.5,-713 1001,-713 1001,-713 1007,-713 1013,-719 1013,-725 1013,-725 1013,-922 1013,-922 1013,-928 1007,-934 1001,-934 1001,-934 618.5,-934 618.5,-934 612.5,-934 606.5,-928 606.5,-922 606.5,-922 606.5,-725 606.5,-725 606.5,-719 612.5,-713 618.5,-713"/>
+<text text-anchor="middle" x="809.75" y="-918" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="15.00" fill="#2e7d32">Subscriptions</text>
+</g>
+<g id="clust6" class="cluster">
+<title>cluster_5</title>
+<path fill="#ede7f6" fill-opacity="0.250980" stroke="#5e35b1" stroke-opacity="0.501961" d="M612.5,-417C612.5,-417 974,-417 974,-417 980,-417 986,-423 986,-429 986,-429 986,-675 986,-675 986,-681 980,-687 974,-687 974,-687 612.5,-687 612.5,-687 606.5,-687 600.5,-681 600.5,-675 600.5,-675 600.5,-429 600.5,-429 600.5,-423 606.5,-417 612.5,-417"/>
+<text text-anchor="middle" x="793.25" y="-671" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="15.00" fill="#5e35b1">Production</text>
+</g>
+<g id="clust7" class="cluster">
+<title>cluster_6</title>
+<path fill="#e3f2fd" fill-opacity="0.250980" stroke="#1565c0" stroke-opacity="0.501961" d="M1076,-249C1076,-249 1240,-249 1240,-249 1246,-249 1252,-255 1252,-261 1252,-261 1252,-781 1252,-781 1252,-787 1246,-793 1240,-793 1240,-793 1076,-793 1076,-793 1070,-793 1064,-787 1064,-781 1064,-781 1064,-261 1064,-261 1064,-255 1070,-249 1076,-249"/>
+<text text-anchor="middle" x="1158" y="-777" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="15.00" fill="#1565c0">Delivery &amp; feedback</text>
+</g>
+<g id="clust8" class="cluster">
+<title>cluster_7</title>
+<path fill="#fbe9e7" fill-opacity="0.250980" stroke="#d84315" stroke-opacity="0.501961" d="M172.5,-8C172.5,-8 745,-8 745,-8 751,-8 757,-14 757,-20 757,-20 757,-149 757,-149 757,-155 751,-161 745,-161 745,-161 172.5,-161 172.5,-161 166.5,-161 160.5,-155 160.5,-149 160.5,-149 160.5,-20 160.5,-20 160.5,-14 166.5,-8 172.5,-8"/>
+<text text-anchor="middle" x="458.75" y="-145" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="15.00" fill="#d84315">Schools</text>
+</g>
+<!-- users -->
+<g id="node1" class="node">
+<title>users</title>
+<polygon fill="#3a2fd1" stroke="transparent" points="23,-471 23,-491 83,-491 83,-471 23,-471"/>
+<text text-anchor="start" x="33" y="-478.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">users</text>
+<polygon fill="white" stroke="transparent" points="23,-453 23,-471 46,-471 46,-453 23,-453"/>
+<text text-anchor="start" x="26" y="-460.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="46,-453 46,-471 83,-471 83,-453 46,-453"/>
+<text text-anchor="start" x="49" y="-459.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="23,-435 23,-453 46,-453 46,-435 23,-435"/>
+<text text-anchor="start" x="26" y="-442.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">UQ</text>
+<polygon fill="white" stroke="transparent" points="46,-435 46,-453 83,-453 83,-435 46,-435"/>
+<text text-anchor="start" x="49" y="-441.2" font-family="Helvetica,sans-Serif" font-size="11.00">email</text>
+<polygon fill="white" stroke="transparent" points="23,-414 23,-435 46,-435 46,-414 23,-414"/>
+<text text-anchor="start" x="32" y="-420.8" font-family="Helvetica,sans-Serif" font-size="14.00"> </text>
+<polygon fill="white" stroke="transparent" points="46,-414 46,-435 83,-435 83,-414 46,-414"/>
+<text text-anchor="start" x="49" y="-421.7" font-family="Helvetica,sans-Serif" font-size="11.00">role</text>
+<polygon fill="none" stroke="#3a2fd1" points="22,-413.5 22,-492.5 84,-492.5 84,-413.5 22,-413.5"/>
+</g>
+<!-- sessions -->
+<g id="node2" class="node">
+<title>sessions</title>
+<polygon fill="#3a2fd1" stroke="transparent" points="194.5,-331 194.5,-351 262.5,-351 262.5,-331 194.5,-331"/>
+<text text-anchor="start" x="197.5" y="-338.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">sessions</text>
+<polygon fill="white" stroke="transparent" points="194.5,-313 194.5,-331 216.5,-331 216.5,-313 194.5,-313"/>
+<text text-anchor="start" x="197.5" y="-320.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="216.5,-313 216.5,-331 262.5,-331 262.5,-313 216.5,-313"/>
+<text text-anchor="start" x="219.5" y="-319.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="194.5,-295 194.5,-313 216.5,-313 216.5,-295 194.5,-295"/>
+<text text-anchor="start" x="197.5" y="-302.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="216.5,-295 216.5,-313 262.5,-313 262.5,-295 216.5,-295"/>
+<text text-anchor="start" x="219.5" y="-301.2" font-family="Helvetica,sans-Serif" font-size="11.00">user_id</text>
+<polygon fill="none" stroke="#3a2fd1" points="193.5,-294 193.5,-352 263.5,-352 263.5,-294 193.5,-294"/>
+</g>
+<!-- users&#45;&gt;sessions -->
+<g id="edge1" class="edge">
+<title>users&#45;&gt;sessions</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M87,-418.09C104.58,-400.62 127.13,-379.87 149.5,-364 160.76,-356.01 173.78,-348.56 185.92,-342.26"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="87.4,-423.35 81.74,-417.7 82.87,-416.56 88.53,-422.22 87.4,-423.35"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="84.01,-421.09 86.83,-418.26 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="186.2,-342.11 194.96,-341.7 189.77,-340.3 193.33,-338.49 193.33,-338.49 193.33,-338.49 189.77,-340.3 191.7,-335.28 186.2,-342.11 186.2,-342.11"/>
+</g>
+<!-- password_resets -->
+<g id="node3" class="node">
+<title>password_resets</title>
+<polygon fill="#3a2fd1" stroke="transparent" points="164.5,-414 164.5,-434 293.5,-434 293.5,-414 164.5,-414"/>
+<text text-anchor="start" x="167.5" y="-421.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">password_resets</text>
+<polygon fill="white" stroke="transparent" points="164.5,-396 164.5,-414 216.5,-414 216.5,-396 164.5,-396"/>
+<text text-anchor="start" x="167.5" y="-403.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="216.5,-396 216.5,-414 293.5,-414 293.5,-396 216.5,-396"/>
+<text text-anchor="start" x="219.5" y="-402.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="164.5,-378 164.5,-396 216.5,-396 216.5,-378 164.5,-378"/>
+<text text-anchor="start" x="167.5" y="-385.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="216.5,-378 216.5,-396 293.5,-396 293.5,-378 216.5,-378"/>
+<text text-anchor="start" x="219.5" y="-384.2" font-family="Helvetica,sans-Serif" font-size="11.00">user_id</text>
+<polygon fill="none" stroke="#3a2fd1" points="163,-377 163,-435 294,-435 294,-377 163,-377"/>
+</g>
+<!-- users&#45;&gt;password_resets -->
+<g id="edge2" class="edge">
+<title>users&#45;&gt;password_resets</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M88.11,-443.76C107.21,-438.58 131.79,-431.93 154.98,-425.65"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="86.04,-448.46 83.95,-440.74 85.49,-440.32 87.58,-448.05 86.04,-448.46"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="84.22,-444.81 88.08,-443.77 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="155.06,-425.62 163.72,-427.01 158.92,-424.58 162.78,-423.53 162.78,-423.53 162.78,-423.53 158.92,-424.58 161.84,-420.06 155.06,-425.62 155.06,-425.62"/>
+</g>
+<!-- notifications -->
+<g id="node4" class="node">
+<title>notifications</title>
+<polygon fill="#3a2fd1" stroke="transparent" points="180.5,-518 180.5,-538 277.5,-538 277.5,-518 180.5,-518"/>
+<text text-anchor="start" x="183.5" y="-525.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">notifications</text>
+<polygon fill="white" stroke="transparent" points="180.5,-500 180.5,-518 216.5,-518 216.5,-500 180.5,-500"/>
+<text text-anchor="start" x="183.5" y="-507.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="216.5,-500 216.5,-518 277.5,-518 277.5,-500 216.5,-500"/>
+<text text-anchor="start" x="219.5" y="-506.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="180.5,-482 180.5,-500 216.5,-500 216.5,-482 180.5,-482"/>
+<text text-anchor="start" x="183.5" y="-489.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="216.5,-482 216.5,-500 277.5,-500 277.5,-482 216.5,-482"/>
+<text text-anchor="start" x="219.5" y="-488.2" font-family="Helvetica,sans-Serif" font-size="11.00">user_id</text>
+<polygon fill="white" stroke="transparent" points="180.5,-461 180.5,-482 216.5,-482 216.5,-461 180.5,-461"/>
+<text text-anchor="start" x="196" y="-467.8" font-family="Helvetica,sans-Serif" font-size="14.00"> </text>
+<polygon fill="white" stroke="transparent" points="216.5,-461 216.5,-482 277.5,-482 277.5,-461 216.5,-461"/>
+<text text-anchor="start" x="219.5" y="-468.7" font-family="Helvetica,sans-Serif" font-size="11.00">type</text>
+<polygon fill="none" stroke="#3a2fd1" points="179,-460.5 179,-539.5 278,-539.5 278,-460.5 179,-460.5"/>
+</g>
+<!-- users&#45;&gt;notifications -->
+<g id="edge44" class="edge">
+<title>users&#45;&gt;notifications</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M88.29,-462.29C111.87,-468.68 143.73,-477.31 171.03,-484.7"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="83.95,-465.26 86.04,-457.54 87.58,-457.95 85.49,-465.68 83.95,-465.26"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="84.22,-461.19 88.08,-462.23 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="171.24,-484.76 178.02,-490.33 175.1,-485.81 178.96,-486.85 178.96,-486.85 178.96,-486.85 175.1,-485.81 179.9,-483.38 171.24,-484.76 171.24,-484.76"/>
+</g>
+<!-- narrators -->
+<g id="node10" class="node">
+<title>narrators</title>
+<polygon fill="#b58900" stroke="transparent" points="190.5,-638 190.5,-658 266.5,-658 266.5,-638 190.5,-638"/>
+<text text-anchor="start" x="193.5" y="-645.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">narrators</text>
+<polygon fill="white" stroke="transparent" points="190.5,-620 190.5,-638 216.5,-638 216.5,-620 190.5,-620"/>
+<text text-anchor="start" x="193.5" y="-627.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="216.5,-620 216.5,-638 266.5,-638 266.5,-620 216.5,-620"/>
+<text text-anchor="start" x="219.5" y="-626.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="190.5,-602 190.5,-620 216.5,-620 216.5,-602 190.5,-602"/>
+<text text-anchor="start" x="193.5" y="-609.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="216.5,-602 216.5,-620 266.5,-620 266.5,-602 216.5,-602"/>
+<text text-anchor="start" x="219.5" y="-608.2" font-family="Helvetica,sans-Serif" font-size="11.00">user_id</text>
+<polygon fill="none" stroke="#b58900" points="189.5,-601 189.5,-659 267.5,-659 267.5,-601 189.5,-601"/>
+</g>
+<!-- users&#45;&gt;narrators -->
+<g id="edge6" class="edge">
+<title>users&#45;&gt;narrators</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M78.67,-496.19C95.98,-523.9 121.06,-559.35 149.5,-585 160.13,-594.58 173.12,-603.07 185.44,-610.01"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="73.41,-495.3 80.21,-491.08 81.05,-492.44 74.25,-496.66 73.41,-495.3"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="76.39,-492.51 78.5,-495.91 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="190.48,-608.23 186.6,-615.23 185.2,-614.45 189.08,-607.46 190.48,-608.23"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="189.24,-612.12 185.74,-610.18 "/>
+</g>
+<!-- children -->
+<g id="node5" class="node">
+<title>children</title>
+<polygon fill="#00838f" stroke="transparent" points="410.5,-349 410.5,-369 487.5,-369 487.5,-349 410.5,-349"/>
+<text text-anchor="start" x="419" y="-356.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">children</text>
+<polygon fill="white" stroke="transparent" points="410.5,-331 410.5,-349 432.5,-349 432.5,-331 410.5,-331"/>
+<text text-anchor="start" x="413.5" y="-338.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="432.5,-331 432.5,-349 487.5,-349 487.5,-331 432.5,-331"/>
+<text text-anchor="start" x="435.5" y="-337.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="410.5,-313 410.5,-331 432.5,-331 432.5,-313 410.5,-313"/>
+<text text-anchor="start" x="413.5" y="-320.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="432.5,-313 432.5,-331 487.5,-331 487.5,-313 432.5,-313"/>
+<text text-anchor="start" x="435.5" y="-319.2" font-family="Helvetica,sans-Serif" font-size="11.00">owner_id</text>
+<polygon fill="none" stroke="#00838f" points="409,-312 409,-370 488,-370 488,-312 409,-312"/>
+</g>
+<!-- child_interests -->
+<g id="node7" class="node">
+<title>child_interests</title>
+<polygon fill="#00838f" stroke="transparent" points="617,-349 617,-369 730,-369 730,-349 617,-349"/>
+<text text-anchor="start" x="620" y="-356.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">child_interests</text>
+<polygon fill="white" stroke="transparent" points="617,-331 617,-349 661,-349 661,-331 617,-331"/>
+<text text-anchor="start" x="620" y="-338.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">PK,FK</text>
+<polygon fill="white" stroke="transparent" points="661,-331 661,-349 730,-349 730,-331 661,-331"/>
+<text text-anchor="start" x="664" y="-337.2" font-family="Helvetica,sans-Serif" font-size="11.00">child_id</text>
+<polygon fill="white" stroke="transparent" points="617,-313 617,-331 661,-331 661,-313 617,-313"/>
+<text text-anchor="start" x="620" y="-320.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">PK,FK</text>
+<polygon fill="white" stroke="transparent" points="661,-313 661,-331 730,-331 730,-313 661,-313"/>
+<text text-anchor="start" x="664" y="-319.2" font-family="Helvetica,sans-Serif" font-size="11.00">interest_id</text>
+<polygon fill="none" stroke="#00838f" points="615.5,-312 615.5,-370 730.5,-370 730.5,-312 615.5,-312"/>
+</g>
+<!-- children&#45;&gt;child_interests -->
+<g id="edge3" class="edge">
+<title>children&#45;&gt;child_interests</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M492.19,-341C524.68,-341 569.97,-341 606.96,-341"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="488.8,-345 488.8,-337 490.4,-337 490.4,-345 488.8,-345"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="488,-341 492,-341 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="607.2,-341 615.2,-344.6 611.2,-341 615.2,-341 615.2,-341 615.2,-341 611.2,-341 615.2,-337.4 607.2,-341 607.2,-341"/>
+</g>
+<!-- order_items -->
+<g id="node14" class="node">
+<title>order_items</title>
+<polygon fill="#c2185b" stroke="transparent" points="626,-1108 626,-1128 720,-1128 720,-1108 626,-1108"/>
+<text text-anchor="start" x="629" y="-1115.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">order_items</text>
+<polygon fill="white" stroke="transparent" points="626,-1090 626,-1108 648,-1108 648,-1090 626,-1090"/>
+<text text-anchor="start" x="629" y="-1097.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="648,-1090 648,-1108 720,-1108 720,-1090 648,-1090"/>
+<text text-anchor="start" x="651" y="-1096.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="626,-1072 626,-1090 648,-1090 648,-1072 626,-1072"/>
+<text text-anchor="start" x="629" y="-1079.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="648,-1072 648,-1090 720,-1090 720,-1072 648,-1072"/>
+<text text-anchor="start" x="651" y="-1078.2" font-family="Helvetica,sans-Serif" font-size="11.00">order_id</text>
+<polygon fill="white" stroke="transparent" points="626,-1054 626,-1072 648,-1072 648,-1054 626,-1054"/>
+<text text-anchor="start" x="629" y="-1061.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="648,-1054 648,-1072 720,-1072 720,-1054 648,-1054"/>
+<text text-anchor="start" x="651" y="-1060.2" font-family="Helvetica,sans-Serif" font-size="11.00">plan_id</text>
+<polygon fill="white" stroke="transparent" points="626,-1036 626,-1054 648,-1054 648,-1036 626,-1036"/>
+<text text-anchor="start" x="629" y="-1043.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="648,-1036 648,-1054 720,-1054 720,-1036 648,-1036"/>
+<text text-anchor="start" x="651" y="-1042.2" font-family="Helvetica,sans-Serif" font-size="11.00">child_id?</text>
+<polygon fill="white" stroke="transparent" points="626,-1018 626,-1036 648,-1036 648,-1018 626,-1018"/>
+<text text-anchor="start" x="629" y="-1025.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="648,-1018 648,-1036 720,-1036 720,-1018 648,-1018"/>
+<text text-anchor="start" x="651" y="-1024.2" font-family="Helvetica,sans-Serif" font-size="11.00">story_id?</text>
+<polygon fill="white" stroke="transparent" points="626,-1000 626,-1018 648,-1018 648,-1000 626,-1000"/>
+<text text-anchor="start" x="629" y="-1007.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="648,-1000 648,-1018 720,-1018 720,-1000 648,-1000"/>
+<text text-anchor="start" x="651" y="-1006.2" font-family="Helvetica,sans-Serif" font-size="11.00">address_id?</text>
+<polygon fill="none" stroke="#c2185b" points="625,-999 625,-1129 721,-1129 721,-999 625,-999"/>
+</g>
+<!-- children&#45;&gt;order_items -->
+<g id="edge9" class="edge">
+<title>children&#45;&gt;order_items</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M461.14,-374.06C477.06,-420.06 505.89,-506.16 525.5,-581 566.82,-738.68 542.39,-787.71 600.5,-940 606.39,-955.44 614.05,-971.23 622.16,-986.15"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="456.31,-372.35 463.87,-369.72 464.39,-371.24 456.83,-373.86 456.31,-372.35"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="459.82,-370.28 461.14,-374.06 "/>
+<ellipse fill="none" stroke="#6b6b80" stroke-width="1.1" cx="627.8" cy="-996.2" rx="3.2" ry="3.2"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="622.32,-986.44 623.09,-995.17 624.28,-989.92 626.23,-993.41 626.23,-993.41 626.23,-993.41 624.28,-989.92 629.37,-991.65 622.32,-986.44 622.32,-986.44"/>
+</g>
+<!-- subscriptions -->
+<g id="node19" class="node">
+<title>subscriptions</title>
+<polygon fill="#2e7d32" stroke="transparent" points="622,-874 622,-894 725,-894 725,-874 622,-874"/>
+<text text-anchor="start" x="625" y="-881.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">subscriptions</text>
+<polygon fill="white" stroke="transparent" points="622,-856 622,-874 646,-874 646,-856 622,-856"/>
+<text text-anchor="start" x="625" y="-863.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="646,-856 646,-874 725,-874 725,-856 646,-856"/>
+<text text-anchor="start" x="649" y="-862.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="622,-838 622,-856 646,-856 646,-838 622,-838"/>
+<text text-anchor="start" x="625" y="-845.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="646,-838 646,-856 725,-856 725,-838 646,-838"/>
+<text text-anchor="start" x="649" y="-844.2" font-family="Helvetica,sans-Serif" font-size="11.00">user_id</text>
+<polygon fill="white" stroke="transparent" points="622,-820 622,-838 646,-838 646,-820 622,-820"/>
+<text text-anchor="start" x="625" y="-827.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="646,-820 646,-838 725,-838 725,-820 646,-820"/>
+<text text-anchor="start" x="649" y="-826.2" font-family="Helvetica,sans-Serif" font-size="11.00">child_id</text>
+<polygon fill="white" stroke="transparent" points="622,-802 622,-820 646,-820 646,-802 622,-802"/>
+<text text-anchor="start" x="625" y="-809.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="646,-802 646,-820 725,-820 725,-802 646,-802"/>
+<text text-anchor="start" x="649" y="-808.2" font-family="Helvetica,sans-Serif" font-size="11.00">plan_id</text>
+<polygon fill="white" stroke="transparent" points="622,-781 622,-802 646,-802 646,-781 622,-781"/>
+<text text-anchor="start" x="631.5" y="-787.8" font-family="Helvetica,sans-Serif" font-size="14.00"> </text>
+<polygon fill="white" stroke="transparent" points="646,-781 646,-802 725,-802 725,-781 646,-781"/>
+<text text-anchor="start" x="649" y="-788.7" font-family="Helvetica,sans-Serif" font-size="11.00">status</text>
+<polygon fill="white" stroke="transparent" points="622,-763 622,-781 646,-781 646,-763 622,-763"/>
+<text text-anchor="start" x="625" y="-770.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="646,-763 646,-781 725,-781 725,-763 646,-763"/>
+<text text-anchor="start" x="649" y="-769.2" font-family="Helvetica,sans-Serif" font-size="11.00">narrator_id?</text>
+<polygon fill="white" stroke="transparent" points="622,-745 622,-763 646,-763 646,-745 622,-745"/>
+<text text-anchor="start" x="625" y="-752.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="646,-745 646,-763 725,-763 725,-745 646,-745"/>
+<text text-anchor="start" x="649" y="-751.2" font-family="Helvetica,sans-Serif" font-size="11.00">category_id?</text>
+<polygon fill="white" stroke="transparent" points="622,-727 622,-745 646,-745 646,-727 622,-727"/>
+<text text-anchor="start" x="625" y="-734.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="646,-727 646,-745 725,-745 725,-727 646,-727"/>
+<text text-anchor="start" x="649" y="-733.2" font-family="Helvetica,sans-Serif" font-size="11.00">music_id?</text>
+<polygon fill="none" stroke="#2e7d32" points="620.5,-726.5 620.5,-895.5 725.5,-895.5 725.5,-726.5 620.5,-726.5"/>
+</g>
+<!-- children&#45;&gt;subscriptions -->
+<g id="edge15" class="edge">
+<title>children&#45;&gt;subscriptions</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M462.04,-374.44C486.21,-437.82 542.03,-579.3 600.5,-693 605.39,-702.51 610.75,-712.3 616.27,-721.97"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="457.04,-372.55 464.52,-369.7 465.09,-371.19 457.61,-374.04 457.04,-372.55"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="460.49,-370.37 461.92,-374.11 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="616.32,-722.06 617.19,-730.79 618.32,-725.52 620.31,-728.99 620.31,-728.99 620.31,-728.99 618.32,-725.52 623.43,-727.19 616.32,-722.06 616.32,-722.06"/>
+</g>
+<!-- story_requests -->
+<g id="node21" class="node">
+<title>story_requests</title>
+<polygon fill="#5e35b1" stroke="transparent" points="616,-626 616,-646 731,-646 731,-626 616,-626"/>
+<text text-anchor="start" x="619" y="-633.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">story_requests</text>
+<polygon fill="white" stroke="transparent" points="616,-608 616,-626 642,-626 642,-608 616,-608"/>
+<text text-anchor="start" x="619" y="-615.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="642,-608 642,-626 731,-626 731,-608 642,-608"/>
+<text text-anchor="start" x="645" y="-614.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="616,-590 616,-608 642,-608 642,-590 616,-590"/>
+<text text-anchor="start" x="619" y="-597.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="642,-590 642,-608 731,-608 731,-590 642,-590"/>
+<text text-anchor="start" x="645" y="-596.2" font-family="Helvetica,sans-Serif" font-size="11.00">owner_id</text>
+<polygon fill="white" stroke="transparent" points="616,-572 616,-590 642,-590 642,-572 616,-572"/>
+<text text-anchor="start" x="619" y="-579.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="642,-572 642,-590 731,-590 731,-572 642,-572"/>
+<text text-anchor="start" x="645" y="-578.2" font-family="Helvetica,sans-Serif" font-size="11.00">child_id?</text>
+<polygon fill="white" stroke="transparent" points="616,-554 616,-572 642,-572 642,-554 616,-554"/>
+<text text-anchor="start" x="619" y="-561.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="642,-554 642,-572 731,-572 731,-554 642,-554"/>
+<text text-anchor="start" x="645" y="-560.2" font-family="Helvetica,sans-Serif" font-size="11.00">classroom_id?</text>
+<polygon fill="white" stroke="transparent" points="616,-536 616,-554 642,-554 642,-536 616,-536"/>
+<text text-anchor="start" x="619" y="-543.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="642,-536 642,-554 731,-554 731,-536 642,-536"/>
+<text text-anchor="start" x="645" y="-542.2" font-family="Helvetica,sans-Serif" font-size="11.00">template_id</text>
+<polygon fill="white" stroke="transparent" points="616,-518 616,-536 642,-536 642,-518 616,-518"/>
+<text text-anchor="start" x="619" y="-525.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="642,-518 642,-536 731,-536 731,-518 642,-518"/>
+<text text-anchor="start" x="645" y="-524.2" font-family="Helvetica,sans-Serif" font-size="11.00">narrator_id</text>
+<polygon fill="white" stroke="transparent" points="616,-500 616,-518 642,-518 642,-500 616,-500"/>
+<text text-anchor="start" x="619" y="-507.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="642,-500 642,-518 731,-518 731,-500 642,-500"/>
+<text text-anchor="start" x="645" y="-506.2" font-family="Helvetica,sans-Serif" font-size="11.00">music_id?</text>
+<polygon fill="white" stroke="transparent" points="616,-479 616,-500 642,-500 642,-479 616,-479"/>
+<text text-anchor="start" x="626.5" y="-485.8" font-family="Helvetica,sans-Serif" font-size="14.00"> </text>
+<polygon fill="white" stroke="transparent" points="642,-479 642,-500 731,-500 731,-479 642,-479"/>
+<text text-anchor="start" x="645" y="-486.7" font-family="Helvetica,sans-Serif" font-size="11.00">status</text>
+<polygon fill="white" stroke="transparent" points="616,-461 616,-479 642,-479 642,-461 616,-461"/>
+<text text-anchor="start" x="619" y="-468.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="642,-461 642,-479 731,-479 731,-461 642,-461"/>
+<text text-anchor="start" x="645" y="-467.2" font-family="Helvetica,sans-Serif" font-size="11.00">credit_id?</text>
+<polygon fill="none" stroke="#5e35b1" points="614.5,-460.5 614.5,-647.5 731.5,-647.5 731.5,-460.5 614.5,-460.5"/>
+</g>
+<!-- children&#45;&gt;story_requests -->
+<g id="edge27" class="edge">
+<title>children&#45;&gt;story_requests</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M483.27,-373.33C515.18,-403.88 563.99,-450.6 603.98,-488.88"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="477.78,-373.61 483.32,-367.83 484.47,-368.94 478.94,-374.72 477.78,-373.61"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="479.97,-370.17 482.86,-372.94 "/>
+<ellipse fill="none" stroke="#6b6b80" stroke-width="1.1" cx="612.16" cy="-496.71" rx="3.2" ry="3.2"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="604.07,-488.97 607.36,-497.1 606.96,-491.73 609.84,-494.5 609.84,-494.5 609.84,-494.5 606.96,-491.73 612.33,-491.9 604.07,-488.97 604.07,-488.97"/>
+</g>
+<!-- stories -->
+<g id="node22" class="node">
+<title>stories</title>
+<polygon fill="#5e35b1" stroke="transparent" points="867.5,-525 867.5,-545 953.5,-545 953.5,-525 867.5,-525"/>
+<text text-anchor="start" x="885" y="-532.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">stories</text>
+<polygon fill="white" stroke="transparent" points="867.5,-507 867.5,-525 889.5,-525 889.5,-507 867.5,-507"/>
+<text text-anchor="start" x="870.5" y="-514.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="889.5,-507 889.5,-525 953.5,-525 953.5,-507 889.5,-507"/>
+<text text-anchor="start" x="892.5" y="-513.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="867.5,-489 867.5,-507 889.5,-507 889.5,-489 867.5,-489"/>
+<text text-anchor="start" x="870.5" y="-496.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="889.5,-489 889.5,-507 953.5,-507 953.5,-489 889.5,-489"/>
+<text text-anchor="start" x="892.5" y="-495.2" font-family="Helvetica,sans-Serif" font-size="11.00">request_id</text>
+<polygon fill="white" stroke="transparent" points="867.5,-471 867.5,-489 889.5,-489 889.5,-471 867.5,-471"/>
+<text text-anchor="start" x="870.5" y="-478.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="889.5,-471 889.5,-489 953.5,-489 953.5,-471 889.5,-471"/>
+<text text-anchor="start" x="892.5" y="-477.2" font-family="Helvetica,sans-Serif" font-size="11.00">owner_id</text>
+<polygon fill="white" stroke="transparent" points="867.5,-453 867.5,-471 889.5,-471 889.5,-453 867.5,-453"/>
+<text text-anchor="start" x="870.5" y="-460.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="889.5,-453 889.5,-471 953.5,-471 953.5,-453 889.5,-453"/>
+<text text-anchor="start" x="892.5" y="-459.2" font-family="Helvetica,sans-Serif" font-size="11.00">child_id?</text>
+<polygon fill="white" stroke="transparent" points="867.5,-432 867.5,-453 889.5,-453 889.5,-432 867.5,-432"/>
+<text text-anchor="start" x="876" y="-438.8" font-family="Helvetica,sans-Serif" font-size="14.00"> </text>
+<polygon fill="white" stroke="transparent" points="889.5,-432 889.5,-453 953.5,-453 953.5,-432 889.5,-432"/>
+<text text-anchor="start" x="892.5" y="-439.7" font-family="Helvetica,sans-Serif" font-size="11.00">status</text>
+<polygon fill="none" stroke="#5e35b1" points="866.5,-431.5 866.5,-546.5 954.5,-546.5 954.5,-431.5 866.5,-431.5"/>
+</g>
+<!-- children&#45;&gt;stories -->
+<g id="edge34" class="edge">
+<title>children&#45;&gt;stories</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M492.15,-354.72C575.24,-381.46 758.85,-440.53 852.36,-470.62"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="487.86,-357.54 490.31,-349.93 491.83,-350.42 489.38,-358.03 487.86,-357.54"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="488.32,-353.49 492.13,-354.72 "/>
+<ellipse fill="none" stroke="#6b6b80" stroke-width="1.1" cx="863.25" cy="-474.12" rx="3.2" ry="3.2"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="852.59,-470.69 859.1,-476.57 856.4,-471.91 860.2,-473.14 860.2,-473.14 860.2,-473.14 856.4,-471.91 861.31,-469.71 852.59,-470.69 852.59,-470.69"/>
+</g>
+<!-- listening_events -->
+<g id="node26" class="node">
+<title>listening_events</title>
+<polygon fill="#1565c0" stroke="transparent" points="1095.5,-455 1095.5,-475 1220.5,-475 1220.5,-455 1095.5,-455"/>
+<text text-anchor="start" x="1098.5" y="-462.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">listening_events</text>
+<polygon fill="white" stroke="transparent" points="1095.5,-437 1095.5,-455 1142.5,-455 1142.5,-437 1095.5,-437"/>
+<text text-anchor="start" x="1098.5" y="-444.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="1142.5,-437 1142.5,-455 1220.5,-455 1220.5,-437 1142.5,-437"/>
+<text text-anchor="start" x="1145.5" y="-443.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="1095.5,-419 1095.5,-437 1142.5,-437 1142.5,-419 1095.5,-419"/>
+<text text-anchor="start" x="1098.5" y="-426.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="1142.5,-419 1142.5,-437 1220.5,-437 1220.5,-419 1142.5,-419"/>
+<text text-anchor="start" x="1145.5" y="-425.2" font-family="Helvetica,sans-Serif" font-size="11.00">story_id</text>
+<polygon fill="white" stroke="transparent" points="1095.5,-401 1095.5,-419 1142.5,-419 1142.5,-401 1095.5,-401"/>
+<text text-anchor="start" x="1098.5" y="-408.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="1142.5,-401 1142.5,-419 1220.5,-419 1220.5,-401 1142.5,-401"/>
+<text text-anchor="start" x="1145.5" y="-407.2" font-family="Helvetica,sans-Serif" font-size="11.00">child_id?</text>
+<polygon fill="white" stroke="transparent" points="1095.5,-383 1095.5,-401 1142.5,-401 1142.5,-383 1095.5,-383"/>
+<text text-anchor="start" x="1098.5" y="-390.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="1142.5,-383 1142.5,-401 1220.5,-401 1220.5,-383 1142.5,-383"/>
+<text text-anchor="start" x="1145.5" y="-389.2" font-family="Helvetica,sans-Serif" font-size="11.00">user_id?</text>
+<polygon fill="none" stroke="#1565c0" points="1094,-382 1094,-476 1221,-476 1221,-382 1094,-382"/>
+</g>
+<!-- children&#45;&gt;listening_events -->
+<g id="edge41" class="edge">
+<title>children&#45;&gt;listening_events</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M492.27,-325.75C522.15,-315.94 563.22,-304.09 600.5,-299 669.42,-289.59 688.3,-288.1 757,-299 872.87,-317.38 1000.84,-363.98 1079.97,-396.09"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="490.33,-330.61 487.81,-323.02 489.33,-322.51 491.85,-330.11 490.33,-330.61"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="488.31,-327.06 492.11,-325.81 "/>
+<ellipse fill="none" stroke="#6b6b80" stroke-width="1.1" cx="1090.72" cy="-400.49" rx="3.2" ry="3.2"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="1080.35,-396.24 1086.39,-402.61 1084.06,-397.76 1087.76,-399.28 1087.76,-399.28 1087.76,-399.28 1084.06,-397.76 1089.12,-395.94 1080.35,-396.24 1080.35,-396.24"/>
+</g>
+<!-- interests -->
+<g id="node6" class="node">
+<title>interests</title>
+<polygon fill="#00838f" stroke="transparent" points="412.5,-266 412.5,-286 484.5,-286 484.5,-266 412.5,-266"/>
+<text text-anchor="start" x="415.5" y="-273.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">interests</text>
+<polygon fill="white" stroke="transparent" points="412.5,-248 412.5,-266 441.5,-266 441.5,-248 412.5,-248"/>
+<text text-anchor="start" x="415.5" y="-255.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="441.5,-248 441.5,-266 484.5,-266 484.5,-248 441.5,-248"/>
+<text text-anchor="start" x="444.5" y="-254.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="412.5,-230 412.5,-248 441.5,-248 441.5,-230 412.5,-230"/>
+<text text-anchor="start" x="415.5" y="-237.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">UQ</text>
+<polygon fill="white" stroke="transparent" points="441.5,-230 441.5,-248 484.5,-248 484.5,-230 441.5,-230"/>
+<text text-anchor="start" x="444.5" y="-236.2" font-family="Helvetica,sans-Serif" font-size="11.00">name</text>
+<polygon fill="none" stroke="#00838f" points="411.5,-229 411.5,-287 485.5,-287 485.5,-229 411.5,-229"/>
+</g>
+<!-- interests&#45;&gt;child_interests -->
+<g id="edge4" class="edge">
+<title>interests&#45;&gt;child_interests</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M489.51,-272.93C522.41,-285.2 569.65,-302.82 607.82,-317.06"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="485.1,-275.55 487.89,-268.05 489.39,-268.61 486.59,-276.11 485.1,-275.55"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="485.74,-271.52 489.49,-272.92 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="607.83,-317.06 614.07,-323.23 611.58,-318.46 615.32,-319.86 615.32,-319.86 615.32,-319.86 611.58,-318.46 616.58,-316.49 607.83,-317.06 607.83,-317.06"/>
+</g>
+<!-- story_categories -->
+<g id="node8" class="node">
+<title>story_categories</title>
+<polygon fill="#b58900" stroke="transparent" points="164.5,-807 164.5,-827 292.5,-827 292.5,-807 164.5,-807"/>
+<text text-anchor="start" x="167.5" y="-814.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">story_categories</text>
+<polygon fill="white" stroke="transparent" points="164.5,-789 164.5,-807 221.5,-807 221.5,-789 164.5,-789"/>
+<text text-anchor="start" x="167.5" y="-796.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="221.5,-789 221.5,-807 292.5,-807 292.5,-789 221.5,-789"/>
+<text text-anchor="start" x="224.5" y="-795.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="164.5,-771 164.5,-789 221.5,-789 221.5,-771 164.5,-771"/>
+<text text-anchor="start" x="167.5" y="-778.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">UQ</text>
+<polygon fill="white" stroke="transparent" points="221.5,-771 221.5,-789 292.5,-789 292.5,-771 221.5,-771"/>
+<text text-anchor="start" x="224.5" y="-777.2" font-family="Helvetica,sans-Serif" font-size="11.00">name</text>
+<polygon fill="white" stroke="transparent" points="164.5,-750 164.5,-771 221.5,-771 221.5,-750 164.5,-750"/>
+<text text-anchor="start" x="190.5" y="-756.8" font-family="Helvetica,sans-Serif" font-size="14.00"> </text>
+<polygon fill="white" stroke="transparent" points="221.5,-750 221.5,-771 292.5,-771 292.5,-750 221.5,-750"/>
+<text text-anchor="start" x="224.5" y="-757.7" font-family="Helvetica,sans-Serif" font-size="11.00">kind</text>
+<polygon fill="none" stroke="#b58900" points="163.5,-749.5 163.5,-828.5 293.5,-828.5 293.5,-749.5 163.5,-749.5"/>
+</g>
+<!-- story_templates -->
+<g id="node9" class="node">
+<title>story_templates</title>
+<polygon fill="#b58900" stroke="transparent" points="386.5,-654 386.5,-674 510.5,-674 510.5,-654 386.5,-654"/>
+<text text-anchor="start" x="389.5" y="-661.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">story_templates</text>
+<polygon fill="white" stroke="transparent" points="386.5,-636 386.5,-654 424.5,-654 424.5,-636 386.5,-636"/>
+<text text-anchor="start" x="389.5" y="-643.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="424.5,-636 424.5,-654 510.5,-654 510.5,-636 424.5,-636"/>
+<text text-anchor="start" x="427.5" y="-642.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="386.5,-618 386.5,-636 424.5,-636 424.5,-618 386.5,-618"/>
+<text text-anchor="start" x="389.5" y="-625.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="424.5,-618 424.5,-636 510.5,-636 510.5,-618 424.5,-618"/>
+<text text-anchor="start" x="427.5" y="-624.2" font-family="Helvetica,sans-Serif" font-size="11.00">category_id</text>
+<polygon fill="none" stroke="#b58900" points="385.5,-617 385.5,-675 511.5,-675 511.5,-617 385.5,-617"/>
+</g>
+<!-- story_categories&#45;&gt;story_templates -->
+<g id="edge5" class="edge">
+<title>story_categories&#45;&gt;story_templates</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M293.33,-747.13C326.15,-725.6 365.61,-699.71 396.4,-679.52"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="292.8,-752.26 288.41,-745.57 289.75,-744.7 294.14,-751.38 292.8,-752.26"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="289.94,-749.36 293.28,-747.16 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="396.54,-679.43 405.2,-678.05 399.88,-677.24 403.22,-675.04 403.22,-675.04 403.22,-675.04 399.88,-677.24 401.25,-672.03 396.54,-679.43 396.54,-679.43"/>
+</g>
+<!-- story_categories&#45;&gt;subscriptions -->
+<g id="edge18" class="edge">
+<title>story_categories&#45;&gt;subscriptions</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M298.03,-792.41C381.93,-796.58 523.04,-803.59 605.84,-807.71"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="294.44,-796.23 294.84,-788.24 296.44,-788.32 296.04,-796.31 294.44,-796.23"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="293.84,-792.2 297.84,-792.4 "/>
+<ellipse fill="none" stroke="#6b6b80" stroke-width="1.1" cx="617.15" cy="-808.27" rx="3.2" ry="3.2"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="605.97,-807.72 613.78,-811.71 609.96,-807.92 613.96,-808.11 613.96,-808.11 613.96,-808.11 609.96,-807.92 614.14,-804.52 605.97,-807.72 605.97,-807.72"/>
+</g>
+<!-- story_templates&#45;&gt;story_requests -->
+<g id="edge29" class="edge">
+<title>story_templates&#45;&gt;story_requests</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M515.57,-618.68C544.37,-606.77 578.04,-592.85 606.75,-580.98"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="514.04,-623.64 510.99,-616.25 512.46,-615.64 515.52,-623.03 514.04,-623.64"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="511.77,-620.25 515.47,-618.72 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="606.93,-580.91 615.7,-581.18 610.62,-579.38 614.32,-577.85 614.32,-577.85 614.32,-577.85 610.62,-579.38 612.94,-574.52 606.93,-580.91 606.93,-580.91"/>
+</g>
+<!-- narrators&#45;&gt;subscriptions -->
+<g id="edge17" class="edge">
+<title>narrators&#45;&gt;subscriptions</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M271.24,-650.93C296.26,-662.9 328.94,-677.57 359,-688 431.1,-713.03 454.52,-701.97 525.5,-730 553.47,-741.04 582.76,-756.39 607.74,-770.76"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="266.59,-653.13 270.06,-645.92 271.5,-646.61 268.04,-653.82 266.59,-653.13"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="267.61,-649.18 271.21,-650.91 "/>
+<ellipse fill="none" stroke="#6b6b80" stroke-width="1.1" cx="617.61" cy="-776.54" rx="3.2" ry="3.2"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="607.95,-770.88 613.03,-778.03 611.4,-772.9 614.85,-774.92 614.85,-774.92 614.85,-774.92 611.4,-772.9 616.67,-771.82 607.95,-770.88 607.95,-770.88"/>
+</g>
+<!-- narrators&#45;&gt;story_requests -->
+<g id="edge30" class="edge">
+<title>narrators&#45;&gt;story_requests</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M271.3,-606.12C305.46,-586.83 349.58,-562.48 359,-560 442.17,-538.11 542.1,-540.99 606.3,-546.38"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="270.28,-611.3 266.34,-604.33 267.73,-603.55 271.67,-610.51 270.28,-611.3"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="267.61,-608.21 271.09,-606.24 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="606.37,-546.39 614.03,-550.67 610.36,-546.73 614.34,-547.08 614.34,-547.08 614.34,-547.08 610.36,-546.73 614.66,-543.5 606.37,-546.39 606.37,-546.39"/>
+</g>
+<!-- reviews -->
+<g id="node27" class="node">
+<title>reviews</title>
+<polygon fill="#1565c0" stroke="transparent" points="1113.5,-336 1113.5,-356 1202.5,-356 1202.5,-336 1113.5,-336"/>
+<text text-anchor="start" x="1129" y="-343.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">reviews</text>
+<polygon fill="white" stroke="transparent" points="1113.5,-318 1113.5,-336 1135.5,-336 1135.5,-318 1113.5,-318"/>
+<text text-anchor="start" x="1116.5" y="-325.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="1135.5,-318 1135.5,-336 1202.5,-336 1202.5,-318 1135.5,-318"/>
+<text text-anchor="start" x="1138.5" y="-324.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="1113.5,-300 1113.5,-318 1135.5,-318 1135.5,-300 1113.5,-300"/>
+<text text-anchor="start" x="1116.5" y="-307.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="1135.5,-300 1135.5,-318 1202.5,-318 1202.5,-300 1135.5,-300"/>
+<text text-anchor="start" x="1138.5" y="-306.2" font-family="Helvetica,sans-Serif" font-size="11.00">story_id</text>
+<polygon fill="white" stroke="transparent" points="1113.5,-282 1113.5,-300 1135.5,-300 1135.5,-282 1113.5,-282"/>
+<text text-anchor="start" x="1116.5" y="-289.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="1135.5,-282 1135.5,-300 1202.5,-300 1202.5,-282 1135.5,-282"/>
+<text text-anchor="start" x="1138.5" y="-288.2" font-family="Helvetica,sans-Serif" font-size="11.00">user_id</text>
+<polygon fill="white" stroke="transparent" points="1113.5,-264 1113.5,-282 1135.5,-282 1135.5,-264 1113.5,-264"/>
+<text text-anchor="start" x="1116.5" y="-271.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="1135.5,-264 1135.5,-282 1202.5,-282 1202.5,-264 1135.5,-264"/>
+<text text-anchor="start" x="1138.5" y="-270.2" font-family="Helvetica,sans-Serif" font-size="11.00">narrator_id</text>
+<polygon fill="none" stroke="#1565c0" points="1112,-263 1112,-357 1203,-357 1203,-263 1112,-263"/>
+</g>
+<!-- narrators&#45;&gt;reviews -->
+<g id="edge43" class="edge">
+<title>narrators&#45;&gt;reviews</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M271.43,-614.87C285.18,-607.85 299.18,-598.1 308,-585 402.18,-445.11 231.99,-319.94 359,-209 470.5,-111.6 944.97,-245.02 1104.17,-293.57"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="270.04,-620.01 266.51,-612.83 267.94,-612.12 271.48,-619.3 270.04,-620.01"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="267.56,-616.77 271.15,-615 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="1104.32,-293.61 1110.91,-299.39 1108.14,-294.78 1111.96,-295.95 1111.96,-295.95 1111.96,-295.95 1108.14,-294.78 1113.02,-292.51 1104.32,-293.61 1104.32,-293.61"/>
+</g>
+<!-- music_tracks -->
+<g id="node11" class="node">
+<title>music_tracks</title>
+<polygon fill="#b58900" stroke="transparent" points="178.5,-703 178.5,-723 279.5,-723 279.5,-703 178.5,-703"/>
+<text text-anchor="start" x="181.5" y="-710.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">music_tracks</text>
+<polygon fill="white" stroke="transparent" points="178.5,-685 178.5,-703 231.5,-703 231.5,-685 178.5,-685"/>
+<text text-anchor="start" x="181.5" y="-692.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="231.5,-685 231.5,-703 279.5,-703 279.5,-685 231.5,-685"/>
+<text text-anchor="start" x="234.5" y="-691.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="none" stroke="#b58900" points="177,-684 177,-724 280,-724 280,-684 177,-684"/>
+</g>
+<!-- music_tracks&#45;&gt;subscriptions -->
+<g id="edge19" class="edge">
+<title>music_tracks&#45;&gt;subscriptions</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M284.3,-717.25C365.82,-736.96 518.79,-773.95 606.24,-795.1"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="280.1,-720.35 281.98,-712.57 283.53,-712.95 281.65,-720.73 280.1,-720.35"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="280.26,-716.27 284.15,-717.21 "/>
+<ellipse fill="none" stroke="#6b6b80" stroke-width="1.1" cx="617.36" cy="-797.79" rx="3.2" ry="3.2"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="606.47,-795.15 613.4,-800.53 610.36,-796.09 614.25,-797.04 614.25,-797.04 614.25,-797.04 610.36,-796.09 615.09,-793.54 606.47,-795.15 606.47,-795.15"/>
+</g>
+<!-- music_tracks&#45;&gt;story_requests -->
+<g id="edge31" class="edge">
+<title>music_tracks&#45;&gt;story_requests</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M283.89,-686.3C292.38,-682.31 300.74,-677.56 308,-672 337.71,-649.24 326.92,-624.27 359,-605 398.46,-581.3 519.92,-566.8 599.42,-559.6"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="282.63,-691.28 279.3,-684 280.76,-683.34 284.08,-690.61 282.63,-691.28"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="280.24,-687.97 283.88,-686.31 "/>
+<ellipse fill="none" stroke="#6b6b80" stroke-width="1.1" cx="611.05" cy="-558.57" rx="3.2" ry="3.2"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="599.89,-559.55 608.17,-562.44 603.87,-559.2 607.86,-558.85 607.86,-558.85 607.86,-558.85 603.87,-559.2 607.54,-555.27 599.89,-559.55 599.89,-559.55"/>
+</g>
+<!-- pricing_plans -->
+<g id="node12" class="node">
+<title>pricing_plans</title>
+<polygon fill="#b58900" stroke="transparent" points="177.5,-911 177.5,-931 280.5,-931 280.5,-911 177.5,-911"/>
+<text text-anchor="start" x="180.5" y="-918.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">pricing_plans</text>
+<polygon fill="white" stroke="transparent" points="177.5,-893 177.5,-911 223.5,-911 223.5,-893 177.5,-893"/>
+<text text-anchor="start" x="180.5" y="-900.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="223.5,-893 223.5,-911 280.5,-911 280.5,-893 223.5,-893"/>
+<text text-anchor="start" x="226.5" y="-899.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="177.5,-875 177.5,-893 223.5,-893 223.5,-875 177.5,-875"/>
+<text text-anchor="start" x="180.5" y="-882.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">UQ</text>
+<polygon fill="white" stroke="transparent" points="223.5,-875 223.5,-893 280.5,-893 280.5,-875 223.5,-875"/>
+<text text-anchor="start" x="226.5" y="-881.2" font-family="Helvetica,sans-Serif" font-size="11.00">code</text>
+<polygon fill="white" stroke="transparent" points="177.5,-854 177.5,-875 223.5,-875 223.5,-854 177.5,-854"/>
+<text text-anchor="start" x="198" y="-860.8" font-family="Helvetica,sans-Serif" font-size="14.00"> </text>
+<polygon fill="white" stroke="transparent" points="223.5,-854 223.5,-875 280.5,-875 280.5,-854 223.5,-854"/>
+<text text-anchor="start" x="226.5" y="-861.7" font-family="Helvetica,sans-Serif" font-size="11.00">kind</text>
+<polygon fill="none" stroke="#b58900" points="176,-853.5 176,-932.5 281,-932.5 281,-853.5 176,-853.5"/>
+</g>
+<!-- pricing_plans&#45;&gt;order_items -->
+<g id="edge8" class="edge">
+<title>pricing_plans&#45;&gt;order_items</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M235.11,-936.91C246.03,-1001.82 276.77,-1121.36 359,-1174 421.32,-1213.9 455.3,-1197.42 525.5,-1174 560,-1162.49 592.9,-1139.32 618.75,-1117.2"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="230.6,-934.15 238.5,-932.85 238.76,-934.43 230.86,-935.73 230.6,-934.15"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="234.42,-932.71 235.07,-936.66 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="618.8,-1117.16 627.2,-1114.62 621.82,-1114.54 624.83,-1111.91 624.83,-1111.91 624.83,-1111.91 621.82,-1114.54 622.47,-1109.19 618.8,-1117.16 618.8,-1117.16"/>
+</g>
+<!-- gift_cards -->
+<g id="node17" class="node">
+<title>gift_cards</title>
+<polygon fill="#c2185b" stroke="transparent" points="848.5,-1216 848.5,-1236 973.5,-1236 973.5,-1216 848.5,-1216"/>
+<text text-anchor="start" x="874.5" y="-1223.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">gift_cards</text>
+<polygon fill="white" stroke="transparent" points="848.5,-1198 848.5,-1216 871.5,-1216 871.5,-1198 848.5,-1198"/>
+<text text-anchor="start" x="851.5" y="-1205.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="871.5,-1198 871.5,-1216 973.5,-1216 973.5,-1198 871.5,-1198"/>
+<text text-anchor="start" x="874.5" y="-1204.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="848.5,-1180 848.5,-1198 871.5,-1198 871.5,-1180 848.5,-1180"/>
+<text text-anchor="start" x="851.5" y="-1187.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">UQ</text>
+<polygon fill="white" stroke="transparent" points="871.5,-1180 871.5,-1198 973.5,-1198 973.5,-1180 871.5,-1180"/>
+<text text-anchor="start" x="874.5" y="-1186.2" font-family="Helvetica,sans-Serif" font-size="11.00">code</text>
+<polygon fill="white" stroke="transparent" points="848.5,-1162 848.5,-1180 871.5,-1180 871.5,-1162 848.5,-1162"/>
+<text text-anchor="start" x="851.5" y="-1169.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="871.5,-1162 871.5,-1180 973.5,-1180 973.5,-1162 871.5,-1162"/>
+<text text-anchor="start" x="874.5" y="-1168.2" font-family="Helvetica,sans-Serif" font-size="11.00">plan_id</text>
+<polygon fill="white" stroke="transparent" points="848.5,-1144 848.5,-1162 871.5,-1162 871.5,-1144 848.5,-1144"/>
+<text text-anchor="start" x="851.5" y="-1151.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="871.5,-1144 871.5,-1162 973.5,-1162 973.5,-1144 871.5,-1144"/>
+<text text-anchor="start" x="874.5" y="-1150.2" font-family="Helvetica,sans-Serif" font-size="11.00">purchaser_id</text>
+<polygon fill="white" stroke="transparent" points="848.5,-1126 848.5,-1144 871.5,-1144 871.5,-1126 848.5,-1126"/>
+<text text-anchor="start" x="851.5" y="-1133.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="871.5,-1126 871.5,-1144 973.5,-1144 973.5,-1126 871.5,-1126"/>
+<text text-anchor="start" x="874.5" y="-1132.2" font-family="Helvetica,sans-Serif" font-size="11.00">order_item_id?</text>
+<polygon fill="white" stroke="transparent" points="848.5,-1105 848.5,-1126 871.5,-1126 871.5,-1105 848.5,-1105"/>
+<text text-anchor="start" x="857.5" y="-1111.8" font-family="Helvetica,sans-Serif" font-size="14.00"> </text>
+<polygon fill="white" stroke="transparent" points="871.5,-1105 871.5,-1126 973.5,-1126 973.5,-1105 871.5,-1105"/>
+<text text-anchor="start" x="874.5" y="-1112.7" font-family="Helvetica,sans-Serif" font-size="11.00">status</text>
+<polygon fill="white" stroke="transparent" points="848.5,-1087 848.5,-1105 871.5,-1105 871.5,-1087 848.5,-1087"/>
+<text text-anchor="start" x="851.5" y="-1094.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="871.5,-1087 871.5,-1105 973.5,-1105 973.5,-1087 871.5,-1087"/>
+<text text-anchor="start" x="874.5" y="-1093.2" font-family="Helvetica,sans-Serif" font-size="11.00">redeemed_by_id?</text>
+<polygon fill="none" stroke="#c2185b" points="847,-1086.5 847,-1237.5 974,-1237.5 974,-1086.5 847,-1086.5"/>
+</g>
+<!-- pricing_plans&#45;&gt;gift_cards -->
+<g id="edge22" class="edge">
+<title>pricing_plans&#45;&gt;gift_cards</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M235.81,-936.95C247.76,-1004.18 279.97,-1132.4 359,-1205 491.68,-1326.89 586.75,-1340.95 757,-1282 787.25,-1271.53 816.05,-1252.3 840.31,-1232.26"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="231.25,-934.09 239.13,-932.71 239.4,-934.29 231.52,-935.66 231.25,-934.09"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="235.05,-932.61 235.74,-936.55 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="840.58,-1232.02 849.02,-1229.62 843.64,-1229.45 846.7,-1226.87 846.7,-1226.87 846.7,-1226.87 843.64,-1229.45 844.38,-1224.12 840.58,-1232.02 840.58,-1232.02"/>
+</g>
+<!-- pricing_plans&#45;&gt;subscriptions -->
+<g id="edge16" class="edge">
+<title>pricing_plans&#45;&gt;subscriptions</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M285.18,-882.68C368.84,-867.18 526.3,-838 612.27,-822.07"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="282.64,-887.22 281.18,-879.35 282.76,-879.06 284.22,-886.93 282.64,-887.22"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="281.13,-883.43 285.06,-882.7 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="612.49,-822.03 621.02,-824.11 616.43,-821.3 620.36,-820.57 620.36,-820.57 620.36,-820.57 616.43,-821.3 619.7,-817.03 612.49,-822.03 612.49,-822.03"/>
+</g>
+<!-- orders -->
+<g id="node13" class="node">
+<title>orders</title>
+<polygon fill="#c2185b" stroke="transparent" points="414.5,-1140 414.5,-1160 482.5,-1160 482.5,-1140 414.5,-1140"/>
+<text text-anchor="start" x="424" y="-1147.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">orders</text>
+<polygon fill="white" stroke="transparent" points="414.5,-1122 414.5,-1140 436.5,-1140 436.5,-1122 414.5,-1122"/>
+<text text-anchor="start" x="417.5" y="-1129.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="436.5,-1122 436.5,-1140 482.5,-1140 482.5,-1122 436.5,-1122"/>
+<text text-anchor="start" x="439.5" y="-1128.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="414.5,-1104 414.5,-1122 436.5,-1122 436.5,-1104 414.5,-1104"/>
+<text text-anchor="start" x="417.5" y="-1111.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="436.5,-1104 436.5,-1122 482.5,-1122 482.5,-1104 436.5,-1104"/>
+<text text-anchor="start" x="439.5" y="-1110.2" font-family="Helvetica,sans-Serif" font-size="11.00">user_id</text>
+<polygon fill="white" stroke="transparent" points="414.5,-1083 414.5,-1104 436.5,-1104 436.5,-1083 414.5,-1083"/>
+<text text-anchor="start" x="423" y="-1089.8" font-family="Helvetica,sans-Serif" font-size="14.00"> </text>
+<polygon fill="white" stroke="transparent" points="436.5,-1083 436.5,-1104 482.5,-1104 482.5,-1083 436.5,-1083"/>
+<text text-anchor="start" x="439.5" y="-1090.7" font-family="Helvetica,sans-Serif" font-size="11.00">status</text>
+<polygon fill="none" stroke="#c2185b" points="413.5,-1082.5 413.5,-1161.5 483.5,-1161.5 483.5,-1082.5 413.5,-1082.5"/>
+</g>
+<!-- orders&#45;&gt;order_items -->
+<g id="edge7" class="edge">
+<title>orders&#45;&gt;order_items</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M487.85,-1112C523.46,-1102.72 576.88,-1088.8 617.03,-1078.33"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="485.56,-1116.73 483.54,-1108.99 485.09,-1108.59 487.11,-1116.33 485.56,-1116.73"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="483.78,-1113.06 487.65,-1112.06 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="617.13,-1078.3 625.78,-1079.77 621,-1077.29 624.87,-1076.29 624.87,-1076.29 624.87,-1076.29 621,-1077.29 623.96,-1072.8 617.13,-1078.3 617.13,-1078.3"/>
+</g>
+<!-- payments -->
+<g id="node15" class="node">
+<title>payments</title>
+<polygon fill="#c2185b" stroke="transparent" points="610,-1248 610,-1268 736,-1268 736,-1248 610,-1248"/>
+<text text-anchor="start" x="637.5" y="-1255.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">payments</text>
+<polygon fill="white" stroke="transparent" points="610,-1230 610,-1248 633,-1248 633,-1230 610,-1230"/>
+<text text-anchor="start" x="613" y="-1237.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="633,-1230 633,-1248 736,-1248 736,-1230 633,-1230"/>
+<text text-anchor="start" x="636" y="-1236.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="610,-1212 610,-1230 633,-1230 633,-1212 610,-1212"/>
+<text text-anchor="start" x="613" y="-1219.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="633,-1212 633,-1230 736,-1230 736,-1212 633,-1212"/>
+<text text-anchor="start" x="636" y="-1218.2" font-family="Helvetica,sans-Serif" font-size="11.00">order_id</text>
+<polygon fill="white" stroke="transparent" points="610,-1194 610,-1212 633,-1212 633,-1194 610,-1194"/>
+<text text-anchor="start" x="613" y="-1201.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">UQ</text>
+<polygon fill="white" stroke="transparent" points="633,-1194 633,-1212 736,-1212 736,-1194 633,-1194"/>
+<text text-anchor="start" x="636" y="-1200.2" font-family="Helvetica,sans-Serif" font-size="11.00">provider_ref?</text>
+<polygon fill="white" stroke="transparent" points="610,-1176 610,-1194 633,-1194 633,-1176 610,-1176"/>
+<text text-anchor="start" x="613" y="-1183.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">UQ</text>
+<polygon fill="white" stroke="transparent" points="633,-1176 633,-1194 736,-1194 736,-1176 633,-1176"/>
+<text text-anchor="start" x="636" y="-1182.2" font-family="Helvetica,sans-Serif" font-size="11.00">idempotency_key</text>
+<polygon fill="white" stroke="transparent" points="610,-1155 610,-1176 633,-1176 633,-1155 610,-1155"/>
+<text text-anchor="start" x="619" y="-1161.8" font-family="Helvetica,sans-Serif" font-size="14.00"> </text>
+<polygon fill="white" stroke="transparent" points="633,-1155 633,-1176 736,-1176 736,-1155 633,-1155"/>
+<text text-anchor="start" x="636" y="-1162.7" font-family="Helvetica,sans-Serif" font-size="11.00">status</text>
+<polygon fill="none" stroke="#c2185b" points="609,-1154.5 609,-1269.5 737,-1269.5 737,-1154.5 609,-1154.5"/>
+</g>
+<!-- orders&#45;&gt;payments -->
+<g id="edge12" class="edge">
+<title>orders&#45;&gt;payments</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M487.74,-1137.47C518.83,-1150.05 563.55,-1168.13 601.14,-1183.34"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="483.02,-1139.87 486.02,-1132.46 487.5,-1133.06 484.5,-1140.47 483.02,-1139.87"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="483.78,-1135.87 487.49,-1137.37 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="601.14,-1183.34 607.21,-1189.67 604.85,-1184.84 608.56,-1186.34 608.56,-1186.34 608.56,-1186.34 604.85,-1184.84 609.91,-1183 601.14,-1183.34 601.14,-1183.34"/>
+</g>
+<!-- credits -->
+<g id="node16" class="node">
+<title>credits</title>
+<polygon fill="#c2185b" stroke="transparent" points="1103.5,-1086 1103.5,-1106 1212.5,-1106 1212.5,-1086 1103.5,-1086"/>
+<text text-anchor="start" x="1132.5" y="-1093.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">credits</text>
+<polygon fill="white" stroke="transparent" points="1103.5,-1068 1103.5,-1086 1125.5,-1086 1125.5,-1068 1103.5,-1068"/>
+<text text-anchor="start" x="1106.5" y="-1075.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="1125.5,-1068 1125.5,-1086 1212.5,-1086 1212.5,-1068 1125.5,-1068"/>
+<text text-anchor="start" x="1128.5" y="-1074.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="1103.5,-1050 1103.5,-1068 1125.5,-1068 1125.5,-1050 1103.5,-1050"/>
+<text text-anchor="start" x="1106.5" y="-1057.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="1125.5,-1050 1125.5,-1068 1212.5,-1068 1212.5,-1050 1125.5,-1050"/>
+<text text-anchor="start" x="1128.5" y="-1056.2" font-family="Helvetica,sans-Serif" font-size="11.00">user_id</text>
+<polygon fill="white" stroke="transparent" points="1103.5,-1032 1103.5,-1050 1125.5,-1050 1125.5,-1032 1103.5,-1032"/>
+<text text-anchor="start" x="1106.5" y="-1039.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="1125.5,-1032 1125.5,-1050 1212.5,-1050 1212.5,-1032 1125.5,-1032"/>
+<text text-anchor="start" x="1128.5" y="-1038.2" font-family="Helvetica,sans-Serif" font-size="11.00">order_item_id?</text>
+<polygon fill="white" stroke="transparent" points="1103.5,-1014 1103.5,-1032 1125.5,-1032 1125.5,-1014 1103.5,-1014"/>
+<text text-anchor="start" x="1106.5" y="-1021.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="1125.5,-1014 1125.5,-1032 1212.5,-1032 1212.5,-1014 1125.5,-1014"/>
+<text text-anchor="start" x="1128.5" y="-1020.2" font-family="Helvetica,sans-Serif" font-size="11.00">gift_card_id?</text>
+<polygon fill="none" stroke="#c2185b" points="1102,-1013 1102,-1107 1213,-1107 1213,-1013 1102,-1013"/>
+</g>
+<!-- order_items&#45;&gt;credits -->
+<g id="edge13" class="edge">
+<title>order_items&#45;&gt;credits</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M725.16,-1063.58C812.25,-1062.85 989.36,-1061.39 1087.38,-1060.57"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="721.98,-1067.6 721.91,-1059.6 723.51,-1059.59 723.58,-1067.59 721.98,-1067.6"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="721.14,-1063.61 725.14,-1063.58 "/>
+<ellipse fill="none" stroke="#6b6b80" stroke-width="1.1" cx="1098.62" cy="-1060.48" rx="3.2" ry="3.2"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="1087.42,-1060.57 1095.45,-1064.11 1091.42,-1060.54 1095.42,-1060.51 1095.42,-1060.51 1095.42,-1060.51 1091.42,-1060.54 1095.39,-1056.91 1087.42,-1060.57 1087.42,-1060.57"/>
+</g>
+<!-- order_items&#45;&gt;gift_cards -->
+<g id="edge23" class="edge">
+<title>order_items&#45;&gt;gift_cards</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M724.95,-1085.2C756.66,-1098.4 798.03,-1115.61 833.57,-1130.4"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="720.29,-1087.6 723.37,-1080.21 724.84,-1080.83 721.77,-1088.21 720.29,-1087.6"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="721.09,-1083.6 724.78,-1085.13 "/>
+<ellipse fill="none" stroke="#6b6b80" stroke-width="1.1" cx="843.91" cy="-1134.71" rx="3.2" ry="3.2"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="833.57,-1130.4 839.57,-1136.8 837.26,-1131.94 840.96,-1133.48 840.96,-1133.48 840.96,-1133.48 837.26,-1131.94 842.34,-1130.15 833.57,-1130.4 833.57,-1130.4"/>
+</g>
+<!-- print_cards -->
+<g id="node24" class="node">
+<title>print_cards</title>
+<polygon fill="#1565c0" stroke="transparent" points="1102.5,-732 1102.5,-752 1212.5,-752 1212.5,-732 1102.5,-732"/>
+<text text-anchor="start" x="1116.5" y="-739.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">print_cards</text>
+<polygon fill="white" stroke="transparent" points="1102.5,-714 1102.5,-732 1125.5,-732 1125.5,-714 1102.5,-714"/>
+<text text-anchor="start" x="1105.5" y="-721.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="1125.5,-714 1125.5,-732 1212.5,-732 1212.5,-714 1125.5,-714"/>
+<text text-anchor="start" x="1128.5" y="-720.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="1102.5,-696 1102.5,-714 1125.5,-714 1125.5,-696 1102.5,-696"/>
+<text text-anchor="start" x="1105.5" y="-703.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="1125.5,-696 1125.5,-714 1212.5,-714 1212.5,-696 1125.5,-696"/>
+<text text-anchor="start" x="1128.5" y="-702.2" font-family="Helvetica,sans-Serif" font-size="11.00">story_id</text>
+<polygon fill="white" stroke="transparent" points="1102.5,-678 1102.5,-696 1125.5,-696 1125.5,-678 1102.5,-678"/>
+<text text-anchor="start" x="1105.5" y="-685.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="1125.5,-678 1125.5,-696 1212.5,-696 1212.5,-678 1125.5,-678"/>
+<text text-anchor="start" x="1128.5" y="-684.2" font-family="Helvetica,sans-Serif" font-size="11.00">order_item_id?</text>
+<polygon fill="white" stroke="transparent" points="1102.5,-660 1102.5,-678 1125.5,-678 1125.5,-660 1102.5,-660"/>
+<text text-anchor="start" x="1105.5" y="-667.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="1125.5,-660 1125.5,-678 1212.5,-678 1212.5,-660 1125.5,-660"/>
+<text text-anchor="start" x="1128.5" y="-666.2" font-family="Helvetica,sans-Serif" font-size="11.00">address_id</text>
+<polygon fill="white" stroke="transparent" points="1102.5,-642 1102.5,-660 1125.5,-660 1125.5,-642 1102.5,-642"/>
+<text text-anchor="start" x="1105.5" y="-649.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">UQ</text>
+<polygon fill="white" stroke="transparent" points="1125.5,-642 1125.5,-660 1212.5,-660 1212.5,-642 1125.5,-642"/>
+<text text-anchor="start" x="1128.5" y="-648.2" font-family="Helvetica,sans-Serif" font-size="11.00">qr_token</text>
+<polygon fill="white" stroke="transparent" points="1102.5,-621 1102.5,-642 1125.5,-642 1125.5,-621 1102.5,-621"/>
+<text text-anchor="start" x="1111.5" y="-627.8" font-family="Helvetica,sans-Serif" font-size="14.00"> </text>
+<polygon fill="white" stroke="transparent" points="1125.5,-621 1125.5,-642 1212.5,-642 1212.5,-621 1125.5,-621"/>
+<text text-anchor="start" x="1128.5" y="-628.7" font-family="Helvetica,sans-Serif" font-size="11.00">status</text>
+<polygon fill="none" stroke="#1565c0" points="1101.5,-620.5 1101.5,-753.5 1213.5,-753.5 1213.5,-620.5 1101.5,-620.5"/>
+</g>
+<!-- order_items&#45;&gt;print_cards -->
+<g id="edge37" class="edge">
+<title>order_items&#45;&gt;print_cards</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M725.45,-1056.67C808.92,-1043.91 968.97,-1015.55 1013,-980 1079.42,-926.39 1117.36,-834.37 1137.35,-767.73"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="722.43,-1061.18 721.23,-1053.27 722.81,-1053.03 724.02,-1060.94 722.43,-1061.18"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="721.04,-1057.34 725,-1056.74 "/>
+<ellipse fill="none" stroke="#6b6b80" stroke-width="1.1" cx="1140.57" cy="-756.57" rx="3.2" ry="3.2"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="1137.46,-767.33 1143.14,-760.65 1138.57,-763.49 1139.68,-759.65 1139.68,-759.65 1139.68,-759.65 1138.57,-763.49 1136.22,-758.65 1137.46,-767.33 1137.46,-767.33"/>
+</g>
+<!-- credits&#45;&gt;story_requests -->
+<g id="edge32" class="edge">
+<title>credits&#45;&gt;story_requests</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M1138.64,-1008.85C1105.82,-916.09 1037.08,-727.72 1013,-707 946.81,-650.05 901.33,-697.49 822,-661 794.52,-648.36 766.98,-630.29 743.23,-612.58"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="1143.48,-1010.57 1135.94,-1013.23 1135.41,-1011.73 1142.95,-1009.06 1143.48,-1010.57"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="1139.98,-1012.66 1138.65,-1008.88 "/>
+<ellipse fill="none" stroke="#6b6b80" stroke-width="1.1" cx="734.08" cy="-605.61" rx="3.2" ry="3.2"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="742.98,-612.4 738.8,-604.68 739.8,-609.97 736.62,-607.55 736.62,-607.55 736.62,-607.55 739.8,-609.97 734.44,-610.41 742.98,-612.4 742.98,-612.4"/>
+</g>
+<!-- gift_cards&#45;&gt;credits -->
+<g id="edge14" class="edge">
+<title>gift_cards&#45;&gt;credits</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M978,-1134.31C1012.27,-1120.05 1054,-1102.67 1088.48,-1088.32"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="976.55,-1139.25 973.48,-1131.86 974.95,-1131.25 978.03,-1138.64 976.55,-1139.25"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="974.28,-1135.86 977.97,-1134.33 "/>
+<ellipse fill="none" stroke="#6b6b80" stroke-width="1.1" cx="1098.85" cy="-1084" rx="3.2" ry="3.2"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="1088.51,-1088.31 1097.28,-1088.56 1092.2,-1086.77 1095.89,-1085.23 1095.89,-1085.23 1095.89,-1085.23 1092.2,-1086.77 1094.51,-1081.91 1088.51,-1088.31 1088.51,-1088.31"/>
+</g>
+<!-- shipping_addresses -->
+<g id="node18" class="node">
+<title>shipping_addresses</title>
+<polygon fill="#c2185b" stroke="transparent" points="374.5,-1036 374.5,-1056 523.5,-1056 523.5,-1036 374.5,-1036"/>
+<text text-anchor="start" x="377.5" y="-1043.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">shipping_addresses</text>
+<polygon fill="white" stroke="transparent" points="374.5,-1018 374.5,-1036 436.5,-1036 436.5,-1018 374.5,-1018"/>
+<text text-anchor="start" x="377.5" y="-1025.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="436.5,-1018 436.5,-1036 523.5,-1036 523.5,-1018 436.5,-1018"/>
+<text text-anchor="start" x="439.5" y="-1024.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="374.5,-1000 374.5,-1018 436.5,-1018 436.5,-1000 374.5,-1000"/>
+<text text-anchor="start" x="377.5" y="-1007.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="436.5,-1000 436.5,-1018 523.5,-1018 523.5,-1000 436.5,-1000"/>
+<text text-anchor="start" x="439.5" y="-1006.2" font-family="Helvetica,sans-Serif" font-size="11.00">user_id</text>
+<polygon fill="none" stroke="#c2185b" points="373,-999 373,-1057 524,-1057 524,-999 373,-999"/>
+</g>
+<!-- shipping_addresses&#45;&gt;order_items -->
+<g id="edge11" class="edge">
+<title>shipping_addresses&#45;&gt;order_items</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M528.51,-1040.78C555.39,-1045.13 585.02,-1049.93 610.34,-1054.02"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="524.36,-1044.16 525.64,-1036.27 527.22,-1036.52 525.94,-1044.42 524.36,-1044.16"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="524.21,-1040.09 528.16,-1040.73 "/>
+<ellipse fill="none" stroke="#6b6b80" stroke-width="1.1" cx="621.53" cy="-1055.83" rx="3.2" ry="3.2"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="610.48,-1054.05 617.8,-1058.88 614.43,-1054.68 618.38,-1055.32 618.38,-1055.32 618.38,-1055.32 614.43,-1054.68 618.95,-1051.77 610.48,-1054.05 610.48,-1054.05"/>
+</g>
+<!-- shipping_addresses&#45;&gt;print_cards -->
+<g id="edge38" class="edge">
+<title>shipping_addresses&#45;&gt;print_cards</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M528.23,-1004.2C551.35,-997.87 576.79,-991.54 600.5,-987 691.11,-969.64 936.04,-990.88 1013,-940 1075.59,-898.62 1113.86,-820.05 1134.96,-761.4"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="526.08,-1008.94 523.96,-1001.23 525.5,-1000.8 527.62,-1008.52 526.08,-1008.94"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="524.25,-1005.3 528.1,-1004.23 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="1135.04,-761.17 1141.1,-754.82 1136.37,-757.4 1137.7,-753.62 1137.7,-753.62 1137.7,-753.62 1136.37,-757.4 1134.31,-752.43 1135.04,-761.17 1135.04,-761.17"/>
+</g>
+<!-- subscription_deliveries -->
+<g id="node20" class="node">
+<title>subscription_deliveries</title>
+<polygon fill="#2e7d32" stroke="transparent" points="823.5,-820 823.5,-840 998.5,-840 998.5,-820 823.5,-820"/>
+<text text-anchor="start" x="826.5" y="-827.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">subscription_deliveries</text>
+<polygon fill="white" stroke="transparent" points="823.5,-802 823.5,-820 877.5,-820 877.5,-802 823.5,-802"/>
+<text text-anchor="start" x="826.5" y="-809.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="877.5,-802 877.5,-820 998.5,-820 998.5,-802 877.5,-802"/>
+<text text-anchor="start" x="880.5" y="-808.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="823.5,-784 823.5,-802 877.5,-802 877.5,-784 823.5,-784"/>
+<text text-anchor="start" x="826.5" y="-791.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="877.5,-784 877.5,-802 998.5,-802 998.5,-784 877.5,-784"/>
+<text text-anchor="start" x="880.5" y="-790.2" font-family="Helvetica,sans-Serif" font-size="11.00">subscription_id</text>
+<polygon fill="white" stroke="transparent" points="823.5,-766 823.5,-784 877.5,-784 877.5,-766 823.5,-766"/>
+<text text-anchor="start" x="826.5" y="-773.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="877.5,-766 877.5,-784 998.5,-784 998.5,-766 877.5,-766"/>
+<text text-anchor="start" x="880.5" y="-772.2" font-family="Helvetica,sans-Serif" font-size="11.00">request_id?</text>
+<polygon fill="white" stroke="transparent" points="823.5,-745 823.5,-766 877.5,-766 877.5,-745 823.5,-745"/>
+<text text-anchor="start" x="848" y="-751.8" font-family="Helvetica,sans-Serif" font-size="14.00"> </text>
+<polygon fill="white" stroke="transparent" points="877.5,-745 877.5,-766 998.5,-766 998.5,-745 877.5,-745"/>
+<text text-anchor="start" x="880.5" y="-752.7" font-family="Helvetica,sans-Serif" font-size="11.00">status</text>
+<polygon fill="none" stroke="#2e7d32" points="822,-744.5 822,-841.5 999,-841.5 999,-744.5 822,-744.5"/>
+</g>
+<!-- subscriptions&#45;&gt;subscription_deliveries -->
+<g id="edge20" class="edge">
+<title>subscriptions&#45;&gt;subscription_deliveries</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M729.69,-806.74C754.81,-804.82 785.22,-802.5 813.82,-800.31"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="726.78,-810.98 726.17,-803 727.77,-802.88 728.38,-810.86 726.78,-810.98"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="725.68,-807.05 729.67,-806.74 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="813.85,-800.31 822.1,-803.29 817.84,-800.01 821.83,-799.7 821.83,-799.7 821.83,-799.7 817.84,-800.01 821.56,-796.11 813.85,-800.31 813.85,-800.31"/>
+</g>
+<!-- story_requests&#45;&gt;subscription_deliveries -->
+<g id="edge21" class="edge">
+<title>story_requests&#45;&gt;subscription_deliveries</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M734.44,-615.33C771.34,-652.78 818.17,-700.31 854.11,-736.78"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="729.32,-615.84 735.02,-610.23 736.14,-611.37 730.45,-616.98 729.32,-615.84"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="731.61,-612.47 734.42,-615.32 "/>
+<ellipse fill="none" stroke="#6b6b80" stroke-width="1.1" cx="859.36" cy="-742.11" rx="3.2" ry="3.2"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="859.4,-736.45 853.7,-742.07 852.58,-740.93 858.28,-735.31 859.4,-736.45"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="857.11,-739.83 854.3,-736.98 "/>
+</g>
+<!-- story_requests&#45;&gt;stories -->
+<g id="edge33" class="edge">
+<title>story_requests&#45;&gt;stories</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M735.54,-537.01C775.13,-526.09 825.79,-512.1 862.22,-502.05"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="733.45,-541.74 731.32,-534.03 732.86,-533.6 734.99,-541.32 733.45,-541.74"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="731.61,-538.1 735.47,-537.03 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="864.31,-497.32 866.44,-505.03 864.9,-505.46 862.77,-497.75 864.31,-497.32"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="866.15,-500.97 862.29,-502.03 "/>
+</g>
+<!-- quality_reviews -->
+<g id="node23" class="node">
+<title>quality_reviews</title>
+<polygon fill="#5e35b1" stroke="transparent" points="850.5,-627 850.5,-647 971.5,-647 971.5,-627 850.5,-627"/>
+<text text-anchor="start" x="853.5" y="-634.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">quality_reviews</text>
+<polygon fill="white" stroke="transparent" points="850.5,-609 850.5,-627 886.5,-627 886.5,-609 850.5,-609"/>
+<text text-anchor="start" x="853.5" y="-616.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="886.5,-609 886.5,-627 971.5,-627 971.5,-609 886.5,-609"/>
+<text text-anchor="start" x="889.5" y="-615.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="850.5,-591 850.5,-609 886.5,-609 886.5,-591 850.5,-591"/>
+<text text-anchor="start" x="853.5" y="-598.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="886.5,-591 886.5,-609 971.5,-609 971.5,-591 886.5,-591"/>
+<text text-anchor="start" x="889.5" y="-597.2" font-family="Helvetica,sans-Serif" font-size="11.00">request_id</text>
+<polygon fill="white" stroke="transparent" points="850.5,-573 850.5,-591 886.5,-591 886.5,-573 850.5,-573"/>
+<text text-anchor="start" x="853.5" y="-580.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="886.5,-573 886.5,-591 971.5,-591 971.5,-573 886.5,-573"/>
+<text text-anchor="start" x="889.5" y="-579.2" font-family="Helvetica,sans-Serif" font-size="11.00">reviewer_id</text>
+<polygon fill="none" stroke="#5e35b1" points="849,-572 849,-648 972,-648 972,-572 849,-572"/>
+</g>
+<!-- story_requests&#45;&gt;quality_reviews -->
+<g id="edge35" class="edge">
+<title>story_requests&#45;&gt;quality_reviews</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M735.82,-568.7C768.1,-576.38 807.7,-585.79 840.92,-593.69"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="731.46,-571.78 733.31,-563.99 734.87,-564.36 733.02,-572.15 731.46,-571.78"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="731.61,-567.7 735.5,-568.62 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="841,-593.71 847.95,-599.06 844.89,-594.64 848.78,-595.56 848.78,-595.56 848.78,-595.56 844.89,-594.64 849.62,-592.06 841,-593.71 841,-593.71"/>
+</g>
+<!-- stories&#45;&gt;order_items -->
+<g id="edge10" class="edge">
+<title>stories&#45;&gt;order_items</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M862.81,-517.01C847.52,-528.47 831.92,-543.05 822,-560 735.49,-707.9 820.5,-780.86 757,-940 749.85,-957.93 739.83,-975.92 729.21,-992.43"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="863.26,-511.72 868,-518.16 866.71,-519.11 861.97,-512.66 863.26,-511.72"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="866.28,-514.47 863.05,-516.84 "/>
+<ellipse fill="none" stroke="#6b6b80" stroke-width="1.1" cx="722.8" cy="-1002.07" rx="3.2" ry="3.2"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="729,-992.75 721.57,-997.41 726.79,-996.08 724.57,-999.41 724.57,-999.41 724.57,-999.41 726.79,-996.08 727.57,-1001.4 729,-992.75 729,-992.75"/>
+</g>
+<!-- stories&#45;&gt;print_cards -->
+<g id="edge36" class="edge">
+<title>stories&#45;&gt;print_cards</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M958.45,-519.75C975.98,-531.77 995.79,-546.01 1013,-560 1037.15,-579.64 1040.83,-587.22 1064,-608 1073.99,-616.96 1084.72,-626.33 1095.2,-635.37"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="953.38,-521.13 957.89,-514.52 959.21,-515.43 954.7,-522.03 953.38,-521.13"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="954.98,-517.38 958.28,-519.63 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="1095.27,-635.43 1098.99,-643.38 1098.31,-638.04 1101.34,-640.65 1101.34,-640.65 1101.34,-640.65 1098.31,-638.04 1103.69,-637.92 1095.27,-635.43 1095.27,-635.43"/>
+</g>
+<!-- story_shares -->
+<g id="node25" class="node">
+<title>story_shares</title>
+<polygon fill="#1565c0" stroke="transparent" points="1105.5,-574 1105.5,-594 1210.5,-594 1210.5,-574 1105.5,-574"/>
+<text text-anchor="start" x="1111" y="-581.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">story_shares</text>
+<polygon fill="white" stroke="transparent" points="1105.5,-556 1105.5,-574 1128.5,-574 1128.5,-556 1105.5,-556"/>
+<text text-anchor="start" x="1108.5" y="-563.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="1128.5,-556 1128.5,-574 1210.5,-574 1210.5,-556 1128.5,-556"/>
+<text text-anchor="start" x="1131.5" y="-562.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="1105.5,-538 1105.5,-556 1128.5,-556 1128.5,-538 1105.5,-538"/>
+<text text-anchor="start" x="1108.5" y="-545.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="1128.5,-538 1128.5,-556 1210.5,-556 1210.5,-538 1128.5,-538"/>
+<text text-anchor="start" x="1131.5" y="-544.2" font-family="Helvetica,sans-Serif" font-size="11.00">story_id</text>
+<polygon fill="white" stroke="transparent" points="1105.5,-520 1105.5,-538 1128.5,-538 1128.5,-520 1105.5,-520"/>
+<text text-anchor="start" x="1108.5" y="-527.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="1128.5,-520 1128.5,-538 1210.5,-538 1210.5,-520 1128.5,-520"/>
+<text text-anchor="start" x="1131.5" y="-526.2" font-family="Helvetica,sans-Serif" font-size="11.00">created_by_id</text>
+<polygon fill="white" stroke="transparent" points="1105.5,-502 1105.5,-520 1128.5,-520 1128.5,-502 1105.5,-502"/>
+<text text-anchor="start" x="1108.5" y="-509.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">UQ</text>
+<polygon fill="white" stroke="transparent" points="1128.5,-502 1128.5,-520 1210.5,-520 1210.5,-502 1128.5,-502"/>
+<text text-anchor="start" x="1131.5" y="-508.2" font-family="Helvetica,sans-Serif" font-size="11.00">token_hash</text>
+<polygon fill="none" stroke="#1565c0" points="1104,-501 1104,-595 1211,-595 1211,-501 1104,-501"/>
+</g>
+<!-- stories&#45;&gt;story_shares -->
+<g id="edge39" class="edge">
+<title>stories&#45;&gt;story_shares</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M958.7,-500.37C997.76,-509.77 1053.52,-523.2 1095.88,-533.4"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="954.58,-503.49 956.45,-495.71 958.01,-496.09 956.13,-503.86 954.58,-503.49"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="954.74,-499.41 958.63,-500.35 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="1096.12,-533.46 1103.05,-538.83 1100.01,-534.4 1103.9,-535.33 1103.9,-535.33 1103.9,-535.33 1100.01,-534.4 1104.74,-531.83 1096.12,-533.46 1096.12,-533.46"/>
+</g>
+<!-- stories&#45;&gt;listening_events -->
+<g id="edge40" class="edge">
+<title>stories&#45;&gt;listening_events</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M958.88,-477.4C994.93,-468.57 1045.12,-456.28 1085.9,-446.29"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="956.47,-482.11 954.56,-474.34 956.12,-473.96 958.02,-481.73 956.47,-482.11"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="954.74,-478.41 958.62,-477.46 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="1086.15,-446.23 1094.78,-447.82 1090.04,-445.28 1093.92,-444.33 1093.92,-444.33 1093.92,-444.33 1090.04,-445.28 1093.07,-440.83 1086.15,-446.23 1086.15,-446.23"/>
+</g>
+<!-- stories&#45;&gt;reviews -->
+<g id="edge42" class="edge">
+<title>stories&#45;&gt;reviews</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M957.88,-450.56C987.64,-426.38 1027.42,-394.96 1064,-369 1076.96,-359.8 1091.3,-350.33 1104.75,-341.74"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="957.81,-455.77 952.76,-449.56 954,-448.55 959.05,-454.76 957.81,-455.77"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="954.67,-453.17 957.77,-450.64 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="1104.93,-341.62 1113.61,-340.37 1108.31,-339.48 1111.68,-337.33 1111.68,-337.33 1111.68,-337.33 1108.31,-339.48 1109.75,-334.3 1104.93,-341.62 1104.93,-341.62"/>
+</g>
+<!-- classroom_stories -->
+<g id="node30" class="node">
+<title>classroom_stories</title>
+<polygon fill="#d84315" stroke="transparent" points="604,-101 604,-121 742,-121 742,-101 604,-101"/>
+<text text-anchor="start" x="607" y="-108.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">classroom_stories</text>
+<polygon fill="white" stroke="transparent" points="604,-83 604,-101 654,-101 654,-83 604,-83"/>
+<text text-anchor="start" x="607" y="-90.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">PK,FK</text>
+<polygon fill="white" stroke="transparent" points="654,-83 654,-101 742,-101 742,-83 654,-83"/>
+<text text-anchor="start" x="657" y="-89.2" font-family="Helvetica,sans-Serif" font-size="11.00">classroom_id</text>
+<polygon fill="white" stroke="transparent" points="604,-65 604,-83 654,-83 654,-65 604,-65"/>
+<text text-anchor="start" x="607" y="-72.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">PK,FK</text>
+<polygon fill="white" stroke="transparent" points="654,-65 654,-83 742,-83 742,-65 654,-65"/>
+<text text-anchor="start" x="657" y="-71.2" font-family="Helvetica,sans-Serif" font-size="11.00">story_id</text>
+<polygon fill="none" stroke="#d84315" points="603,-64 603,-122 743,-122 743,-64 603,-64"/>
+</g>
+<!-- stories&#45;&gt;classroom_stories -->
+<g id="edge26" class="edge">
+<title>stories&#45;&gt;classroom_stories</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M878.77,-427.51C849.36,-369.94 802.81,-282.09 757,-209 739.64,-181.31 718.12,-151.34 701.35,-128.8"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="883.88,-428.72 876.75,-432.36 876.03,-430.94 883.15,-427.3 883.88,-428.72"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="880.68,-431.26 878.86,-427.69 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="701.32,-128.76 699.41,-120.2 698.92,-125.56 696.53,-122.35 696.53,-122.35 696.53,-122.35 698.92,-125.56 693.64,-124.51 701.32,-128.76 701.32,-128.76"/>
+</g>
+<!-- organizations -->
+<g id="node28" class="node">
+<title>organizations</title>
+<polygon fill="#d84315" stroke="transparent" points="175.5,-101 175.5,-121 281.5,-121 281.5,-101 175.5,-101"/>
+<text text-anchor="start" x="178.5" y="-108.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">organizations</text>
+<polygon fill="white" stroke="transparent" points="175.5,-83 175.5,-101 211.5,-101 211.5,-83 175.5,-83"/>
+<text text-anchor="start" x="178.5" y="-90.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="211.5,-83 211.5,-101 281.5,-101 281.5,-83 211.5,-83"/>
+<text text-anchor="start" x="214.5" y="-89.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="175.5,-65 175.5,-83 211.5,-83 211.5,-65 175.5,-65"/>
+<text text-anchor="start" x="178.5" y="-72.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="211.5,-65 211.5,-83 281.5,-83 281.5,-65 211.5,-65"/>
+<text text-anchor="start" x="214.5" y="-71.2" font-family="Helvetica,sans-Serif" font-size="11.00">owner_id</text>
+<polygon fill="white" stroke="transparent" points="175.5,-44 175.5,-65 211.5,-65 211.5,-44 175.5,-44"/>
+<text text-anchor="start" x="191" y="-50.8" font-family="Helvetica,sans-Serif" font-size="14.00"> </text>
+<polygon fill="white" stroke="transparent" points="211.5,-44 211.5,-65 281.5,-65 281.5,-44 211.5,-44"/>
+<text text-anchor="start" x="214.5" y="-51.7" font-family="Helvetica,sans-Serif" font-size="11.00">type</text>
+<polygon fill="white" stroke="transparent" points="175.5,-23 175.5,-44 211.5,-44 211.5,-23 175.5,-23"/>
+<text text-anchor="start" x="191" y="-29.8" font-family="Helvetica,sans-Serif" font-size="14.00"> </text>
+<polygon fill="white" stroke="transparent" points="211.5,-23 211.5,-44 281.5,-44 281.5,-23 211.5,-23"/>
+<text text-anchor="start" x="214.5" y="-30.7" font-family="Helvetica,sans-Serif" font-size="11.00">status</text>
+<polygon fill="none" stroke="#d84315" points="174.5,-22 174.5,-122 282.5,-122 282.5,-22 174.5,-22"/>
+</g>
+<!-- classrooms -->
+<g id="node29" class="node">
+<title>classrooms</title>
+<polygon fill="#d84315" stroke="transparent" points="392.5,-101 392.5,-121 504.5,-121 504.5,-101 392.5,-101"/>
+<text text-anchor="start" x="407.5" y="-108.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">classrooms</text>
+<polygon fill="white" stroke="transparent" points="392.5,-83 392.5,-101 414.5,-101 414.5,-83 392.5,-83"/>
+<text text-anchor="start" x="395.5" y="-90.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#7a5c00">PK</text>
+<polygon fill="white" stroke="transparent" points="414.5,-83 414.5,-101 504.5,-101 504.5,-83 414.5,-83"/>
+<text text-anchor="start" x="417.5" y="-89.2" font-family="Helvetica,sans-Serif" font-size="11.00">id</text>
+<polygon fill="white" stroke="transparent" points="392.5,-65 392.5,-83 414.5,-83 414.5,-65 392.5,-65"/>
+<text text-anchor="start" x="395.5" y="-72.5" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="#b00020">FK</text>
+<polygon fill="white" stroke="transparent" points="414.5,-65 414.5,-83 504.5,-83 504.5,-65 414.5,-65"/>
+<text text-anchor="start" x="417.5" y="-71.2" font-family="Helvetica,sans-Serif" font-size="11.00">organization_id</text>
+<polygon fill="none" stroke="#d84315" points="391.5,-64 391.5,-122 505.5,-122 505.5,-64 391.5,-64"/>
+</g>
+<!-- organizations&#45;&gt;classrooms -->
+<g id="edge24" class="edge">
+<title>organizations&#45;&gt;classrooms</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M286.84,-77.52C316.41,-80.37 352.59,-83.86 383.12,-86.8"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="282.96,-81.17 283.73,-73.21 285.32,-73.36 284.56,-81.32 282.96,-81.17"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="282.55,-77.11 286.53,-77.49 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="383.19,-86.81 390.81,-91.16 387.18,-87.19 391.16,-87.57 391.16,-87.57 391.16,-87.57 387.18,-87.19 391.5,-83.99 383.19,-86.81 383.19,-86.81"/>
+</g>
+<!-- classrooms&#45;&gt;story_requests -->
+<g id="edge28" class="edge">
+<title>classrooms&#45;&gt;story_requests</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M473.83,-125.65C489.92,-148.25 510.69,-179.46 525.5,-209 569.16,-296.11 561.47,-325.72 600.5,-415 605.1,-425.52 610.13,-436.36 615.32,-447.12"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="468.7,-125.36 475.21,-120.71 476.14,-122.01 469.63,-126.66 468.7,-125.36"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="471.49,-122.38 473.82,-125.64 "/>
+<ellipse fill="none" stroke="#6b6b80" stroke-width="1.1" cx="620.32" cy="-457.31" rx="3.2" ry="3.2"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="615.39,-447.25 615.68,-456.02 617.15,-450.85 618.91,-454.44 618.91,-454.44 618.91,-454.44 617.15,-450.85 622.14,-452.85 615.39,-447.25 615.39,-447.25"/>
+</g>
+<!-- classrooms&#45;&gt;classroom_stories -->
+<g id="edge25" class="edge">
+<title>classrooms&#45;&gt;classroom_stories</title>
+<path fill="none" stroke="#6b6b80" stroke-width="1.1" d="M509.84,-93C535.95,-93 566.83,-93 594.61,-93"/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="506.45,-97 506.45,-89 508.05,-89 508.05,-97 506.45,-97"/>
+<polyline fill="none" stroke="#6b6b80" stroke-width="1.1" points="505.65,-93 509.65,-93 "/>
+<polygon fill="#6b6b80" stroke="#6b6b80" stroke-width="1.1" points="594.73,-93 602.73,-96.6 598.73,-93 602.73,-93 602.73,-93 602.73,-93 598.73,-93 602.73,-89.4 594.73,-93 594.73,-93"/>
+</g>
+</g>
+</svg>
+</div></section>
+
+<section id="tables"><h2><span class="ar">الجداول بالتفصيل</span><span class="en">Tables in detail</span></h2><h3 class="grp"><span class="ar">الهوية والإشعارات</span><span class="en">Identity & notifications</span></h3><div class="cards"><article class="card" id="t-users"><h4><code>users</code></h4><p class="desc"><span class="ar">كل من يستخدم النظام: ولي أمر، راوٍ، محرر، مدير مدرسة، مدير النظام (حقل role).</span><span class="en">Everyone who uses the system: parent, narrator, editor, school admin, admin (column role).</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>name</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="uq">UQ</b></td><td><code>email</code></td><td><code class="ty">text</code></td><td></td><td> <span class="dim">always stored lower-case</span></td></tr><tr><td class="tags"></td><td><code>password_hash</code></td><td><code class="ty">text</code></td><td></td><td> <span class="dim">bcrypt hash only</span></td></tr><tr><td class="tags"></td><td><code>role</code></td><td><code class="ty">text</code></td><td></td><td> <span class="dim">parent | narrator | editor | school_admin | admin</span></td></tr><tr><td class="tags"></td><td><code>phone</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>locale</code></td><td><code class="ty">text</code></td><td></td><td> <small class="dim">default &quot;ar&quot;</small> <span class="dim">ar | en</span></td></tr><tr><td class="tags"></td><td><code>is_banned</code></td><td><code class="ty">boolean</code></td><td></td><td> <small class="dim">default false</small> </td></tr><tr><td class="tags"></td><td><code>created_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr></tbody></table></div></article><article class="card" id="t-sessions"><h4><code>sessions</code></h4><p class="desc"><span class="ar">جلسة لكل جهاز؛ token_hash لرمز التجديد الحالي (يُدوَّر في كل تجديد).</span><span class="en">One row per logged-in device; token_hash of the current refresh token (rotated on every refresh).</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">uuid</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>user_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>users.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"></td><td><code>token_hash</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>device</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>ip</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>created_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>expires_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>rotated_at</code></td><td><code class="ty">timestamptz</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>revoked_at</code></td><td><code class="ty">timestamptz</code></td><td>✓</td><td> </td></tr></tbody></table></div></article><article class="card" id="t-password_resets"><h4><code>password_resets</code></h4><p class="desc"><span class="ar">رموز استعادة كلمة المرور (تُخزَّن مجزّأة SHA-256 ولا تُستعمل إلا مرة).</span><span class="en">Password-reset tokens (stored as SHA-256, single use).</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">uuid</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>user_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>users.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"></td><td><code>token_hash</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>expires_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>used_at</code></td><td><code class="ty">timestamptz</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>created_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr></tbody></table></div></article><article class="card" id="t-notifications"><h4><code>notifications</code></h4><p class="desc"><span class="ar">إشعارات داخل التطبيق (والبريد عند الحاجة).</span><span class="en">In-app notifications (plus e-mail when needed).</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>user_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>users.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"></td><td><code>type</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>title</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>body</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>data</code></td><td><code class="ty">jsonb</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>read_at</code></td><td><code class="ty">timestamptz</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>created_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr></tbody></table></div></article></div><h3 class="grp"><span class="ar">الأطفال</span><span class="en">Children</span></h3><div class="cards"><article class="card" id="t-children"><h4><code>children</code></h4><p class="desc"><span class="ar">ملف الطفل: أقل قدر من البيانات + موافقة الوالد الإلزامية + حذف ناعم ثم مسح نهائي بعد 30 يوماً.</span><span class="en">Child profile: minimal data + mandatory parental consent + soft delete, permanent purge after 30 days.</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>owner_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>users.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"></td><td><code>name</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>birth_year</code></td><td><code class="ty">integer</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>gender</code></td><td><code class="ty">text</code></td><td>✓</td><td> <span class="dim">boy | girl (used only for Arabic grammar in templates)</span></td></tr><tr><td class="tags"></td><td><code>city</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>best_friend_name</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>pet_name</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>pet_type</code></td><td><code class="ty">text</code></td><td>✓</td><td> <span class="dim">cat, dog, rabbit ...</span></td></tr><tr><td class="tags"></td><td><code>consent_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>consent_version</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>erase_content</code></td><td><code class="ty">boolean</code></td><td></td><td> <small class="dim">default false</small> </td></tr><tr><td class="tags"></td><td><code>deleted_at</code></td><td><code class="ty">timestamptz</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>created_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>updated_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr></tbody></table></div></article><article class="card" id="t-interests"><h4><code>interests</code></h4><p class="desc"><span class="ar">اهتمامات يختارها الأهل لطفلهم (ديناصورات، كرة قدم...).</span><span class="en">Interests parents pick for the child (dinosaurs, football ...).</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="uq">UQ</b></td><td><code>name</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>name_en</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr></tbody></table></div></article><article class="card" id="t-child_interests"><h4><code>child_interests</code></h4><p class="desc"><span class="ar">جدول وسيط M:N بين الأطفال والاهتمامات (مفتاح أساسي مركّب).</span><span class="en">Junction table M:N between children and interests (composite primary key).</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b> <b class="fk">FK</b></td><td><code>child_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>children.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"><b class="pk">PK</b> <b class="fk">FK</b></td><td><code>interest_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>interests.id</code> <small>(CASCADE)</small> </td></tr></tbody></table></div></article></div><h3 class="grp"><span class="ar">الكتالوج</span><span class="en">Catalogue</span></h3><div class="cards"><article class="card" id="t-story_categories"><h4><code>story_categories</code></h4><p class="desc"><span class="ar">نوع القصة: موضوع (مغامرة، فضاء، حيوانات، مدرسة) أو قيمة (صدق، مشاركة، نظافة) للمدارس.</span><span class="en">Story type: a theme (adventure, space, animals, school) or a value (honesty, sharing, hygiene) for schools.</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="uq">UQ</b></td><td><code>name</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>name_en</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>kind</code></td><td><code class="ty">text</code></td><td></td><td> <small class="dim">default &quot;theme&quot;</small> </td></tr></tbody></table></div></article><article class="card" id="t-story_templates"><h4><code>story_templates</code></h4><p class="desc"><span class="ar">قالب القصة: نص فيه متغيّرات ({{child_name}}...) يُملأ آلياً — هذا ما يجعل الإنتاج منخفض الكلفة.</span><span class="en">Story template: a script with placeholders ({{child_name}} ...) filled automatically — what keeps production cheap.</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>category_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>story_categories.id</code> <small>(RESTRICT)</small> </td></tr><tr><td class="tags"></td><td><code>title</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>summary</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>body</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>locale</code></td><td><code class="ty">text</code></td><td></td><td> <small class="dim">default &quot;ar&quot;</small> </td></tr><tr><td class="tags"></td><td><code>age_min</code></td><td><code class="ty">integer</code></td><td></td><td> <small class="dim">default 3</small> </td></tr><tr><td class="tags"></td><td><code>age_max</code></td><td><code class="ty">integer</code></td><td></td><td> <small class="dim">default 10</small> </td></tr><tr><td class="tags"></td><td><code>duration_min</code></td><td><code class="ty">integer</code></td><td></td><td> <small class="dim">default 5</small> <span class="dim">base duration, minutes</span></td></tr><tr><td class="tags"></td><td><code>required_fields</code></td><td><code class="ty">text[]</code></td><td></td><td> <small class="dim">default []</small> <span class="dim">which optional inputs the form must ask for</span></td></tr><tr><td class="tags"></td><td><code>is_published</code></td><td><code class="ty">boolean</code></td><td></td><td> <small class="dim">default false</small> </td></tr><tr><td class="tags"></td><td><code>created_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>updated_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr></tbody></table></div></article><article class="card" id="t-narrators"><h4><code>narrators</code></h4><p class="desc"><span class="ar">ملف الراوي العام (عينة صوت، لهجة) + إحصاءات محسوبة مسبقاً للتقييم.</span><span class="en">Public narrator profile (voice sample, dialect) + pre-computed rating statistics.</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="fk">FK</b> <b class="uq">UQ</b></td><td><code>user_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>users.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"></td><td><code>display_name</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>bio</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>sample_path</code></td><td><code class="ty">text</code></td><td>✓</td><td> <span class="dim">public voice sample</span></td></tr><tr><td class="tags"></td><td><code>dialect</code></td><td><code class="ty">text</code></td><td>✓</td><td> <span class="dim">e.g. Levantine, Gulf, Egyptian, MSA</span></td></tr><tr><td class="tags"></td><td><code>is_active</code></td><td><code class="ty">boolean</code></td><td></td><td> <small class="dim">default true</small> </td></tr><tr><td class="tags"></td><td><code>rating_sum</code></td><td><code class="ty">integer</code></td><td></td><td> <small class="dim">default 0</small> </td></tr><tr><td class="tags"></td><td><code>rating_count</code></td><td><code class="ty">integer</code></td><td></td><td> <small class="dim">default 0</small> </td></tr><tr><td class="tags"></td><td><code>completed_count</code></td><td><code class="ty">integer</code></td><td></td><td> <small class="dim">default 0</small> </td></tr></tbody></table></div></article><article class="card" id="t-music_tracks"><h4><code>music_tracks</code></h4><p class="desc"><span class="ar">موسيقى خلفية يختارها الأهل.</span><span class="en">Background music parents can choose.</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>name</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>mood</code></td><td><code class="ty">text</code></td><td></td><td> <span class="dim">calm | adventure | magical ...</span></td></tr><tr><td class="tags"></td><td><code>file_path</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>is_active</code></td><td><code class="ty">boolean</code></td><td></td><td> <small class="dim">default true</small> </td></tr></tbody></table></div></article><article class="card" id="t-pricing_plans"><h4><code>pricing_plans</code></h4><p class="desc"><span class="ar">كل ما يُباع: قصة واحدة، اشتراك، باقة مدرسة، بطاقة مطبوعة (حقل kind). مصدر دخل الشركة.</span><span class="en">Everything that is sold: single story, subscription, school package, printed card (column kind). The company’s revenue sources.</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="uq">UQ</b></td><td><code>code</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>kind</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>name</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>description</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>price</code></td><td><code class="ty">numeric</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>stories_included</code></td><td><code class="ty">integer</code></td><td></td><td> <small class="dim">default 1</small> <span class="dim">credits granted (single/school) or stories per month</span></td></tr><tr><td class="tags"></td><td><code>period_days</code></td><td><code class="ty">integer</code></td><td>✓</td><td> <span class="dim">subscription length</span></td></tr><tr><td class="tags"></td><td><code>is_active</code></td><td><code class="ty">boolean</code></td><td></td><td> <small class="dim">default true</small> </td></tr><tr><td class="tags"></td><td><code>created_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr></tbody></table></div></article></div><h3 class="grp"><span class="ar">الطلبات والدفع</span><span class="en">Orders & payments</span></h3><div class="cards"><article class="card" id="t-orders"><h4><code>orders</code></h4><p class="desc"><span class="ar">رأس الطلب: المجموع والحالة.</span><span class="en">Order header: total and status.</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>user_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>users.id</code> <small>(RESTRICT)</small> </td></tr><tr><td class="tags"></td><td><code>status</code></td><td><code class="ty">text</code></td><td></td><td> <small class="dim">default &quot;pending&quot;</small> </td></tr><tr><td class="tags"></td><td><code>total</code></td><td><code class="ty">numeric</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>currency</code></td><td><code class="ty">text</code></td><td></td><td> <small class="dim">default &quot;USD&quot;</small> </td></tr><tr><td class="tags"></td><td><code>created_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>paid_at</code></td><td><code class="ty">timestamptz</code></td><td>✓</td><td> </td></tr></tbody></table></div></article><article class="card" id="t-order_items"><h4><code>order_items</code></h4><p class="desc"><span class="ar">بنود الطلب؛ unit_price لقطة من سعر الخطة وقت الشراء (تغيير السعر لاحقاً لا يمسّ الطلبات القديمة).</span><span class="en">Order lines; unit_price is a snapshot of the plan price at purchase time (later price changes never touch old orders).</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>order_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>orders.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>plan_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>pricing_plans.id</code> <small>(RESTRICT)</small> </td></tr><tr><td class="tags"></td><td><code>quantity</code></td><td><code class="ty">integer</code></td><td></td><td> <small class="dim">default 1</small> </td></tr><tr><td class="tags"></td><td><code>unit_price</code></td><td><code class="ty">numeric</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>line_total</code></td><td><code class="ty">numeric</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>child_id</code></td><td><code class="ty">integer</code></td><td>✓</td><td> → <code>children.id</code> <small>(SET NULL)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>story_id</code></td><td><code class="ty">integer</code></td><td>✓</td><td> → <code>stories.id</code> <small>(SET NULL)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>address_id</code></td><td><code class="ty">integer</code></td><td>✓</td><td> → <code>shipping_addresses.id</code> <small>(SET NULL)</small> </td></tr><tr><td class="tags"></td><td><code>gift_recipient_name</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>gift_recipient_email</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>gift_message</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr></tbody></table></div></article><article class="card" id="t-payments"><h4><code>payments</code></h4><p class="desc"><span class="ar">محاولات الدفع؛ idempotency_key فريد فلا يُخصم المبلغ مرتين.</span><span class="en">Payment attempts; unique idempotency_key so nobody is charged twice.</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>order_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>orders.id</code> <small>(RESTRICT)</small> </td></tr><tr><td class="tags"></td><td><code>provider</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="uq">UQ</b></td><td><code>provider_ref</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"><b class="uq">UQ</b></td><td><code>idempotency_key</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>amount</code></td><td><code class="ty">numeric</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>status</code></td><td><code class="ty">text</code></td><td></td><td> <small class="dim">default &quot;initiated&quot;</small> </td></tr><tr><td class="tags"></td><td><code>created_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>completed_at</code></td><td><code class="ty">timestamptz</code></td><td>✓</td><td> </td></tr></tbody></table></div></article><article class="card" id="t-credits"><h4><code>credits</code></h4><p class="desc"><span class="ar">«أرصدة القصص» التي يمنحها الشراء/الهدية/باقة المدرسة؛ صرف الرصيد جملة SQL واحدة وقيد used ≤ granted.</span><span class="en">"Story credits" granted by purchases / gifts / school packages; spending is one SQL statement with CHECK used ≤ granted.</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>user_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>users.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>order_item_id</code></td><td><code class="ty">integer</code></td><td>✓</td><td> → <code>order_items.id</code> <small>(SET NULL)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>gift_card_id</code></td><td><code class="ty">integer</code></td><td>✓</td><td> → <code>gift_cards.id</code> <small>(SET NULL)</small> </td></tr><tr><td class="tags"></td><td><code>source</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>granted</code></td><td><code class="ty">integer</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>used</code></td><td><code class="ty">integer</code></td><td></td><td> <small class="dim">default 0</small> </td></tr><tr><td class="tags"></td><td><code>expires_at</code></td><td><code class="ty">timestamptz</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>created_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr></tbody></table></div></article><article class="card" id="t-gift_cards"><h4><code>gift_cards</code></h4><p class="desc"><span class="ar">بطاقات الهدايا (للأجداد والمغتربين): كود فريد وتاريخ انتهاء وحالة.</span><span class="en">Gift cards (for grandparents / expats): unique code, expiry date and status.</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="uq">UQ</b></td><td><code>code</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>plan_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>pricing_plans.id</code> <small>(RESTRICT)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>purchaser_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>users.id</code> <small>(RESTRICT)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>order_item_id</code></td><td><code class="ty">integer</code></td><td>✓</td><td> → <code>order_items.id</code> <small>(SET NULL)</small> </td></tr><tr><td class="tags"></td><td><code>recipient_name</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>recipient_email</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>message</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>status</code></td><td><code class="ty">text</code></td><td></td><td> <small class="dim">default &quot;active&quot;</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>redeemed_by_id</code></td><td><code class="ty">integer</code></td><td>✓</td><td> → <code>users.id</code> <small>(SET NULL)</small> </td></tr><tr><td class="tags"></td><td><code>redeemed_at</code></td><td><code class="ty">timestamptz</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>expires_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>created_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr></tbody></table></div></article><article class="card" id="t-shipping_addresses"><h4><code>shipping_addresses</code></h4><p class="desc"><span class="ar">عناوين الشحن للبطاقات المطبوعة.</span><span class="en">Shipping addresses for printed cards.</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>user_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>users.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"></td><td><code>recipient_name</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>phone</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>country</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>city</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>line1</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>postal_code</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>created_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr></tbody></table></div></article></div><h3 class="grp"><span class="ar">الاشتراكات</span><span class="en">Subscriptions</span></h3><div class="cards"><article class="card" id="t-subscriptions"><h4><code>subscriptions</code></h4><p class="desc"><span class="ar">اشتراك الطفل: فترة مدفوعة مسبقاً وتفضيلات القصة الشهرية. اشتراك حيّ واحد لكل طفل (فهرس فريد جزئي).</span><span class="en">A child’s subscription: a prepaid period + monthly-story preferences. One live subscription per child (partial unique index).</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>user_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>users.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>child_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>children.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>plan_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>pricing_plans.id</code> <small>(RESTRICT)</small> </td></tr><tr><td class="tags"></td><td><code>status</code></td><td><code class="ty">text</code></td><td></td><td> <small class="dim">default &quot;active&quot;</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>narrator_id</code></td><td><code class="ty">integer</code></td><td>✓</td><td> → <code>narrators.id</code> <small>(SET NULL)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>category_id</code></td><td><code class="ty">integer</code></td><td>✓</td><td> → <code>story_categories.id</code> <small>(SET NULL)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>music_id</code></td><td><code class="ty">integer</code></td><td>✓</td><td> → <code>music_tracks.id</code> <small>(SET NULL)</small> </td></tr><tr><td class="tags"></td><td><code>current_period_start</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>current_period_end</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>cancel_at_period_end</code></td><td><code class="ty">boolean</code></td><td></td><td> <small class="dim">default false</small> </td></tr><tr><td class="tags"></td><td><code>created_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr></tbody></table></div></article><article class="card" id="t-subscription_deliveries"><h4><code>subscription_deliveries</code></h4><p class="desc"><span class="ar">قصة كل شهر: UNIQUE(subscription_id, period_month) تجعل المهمة الليلية آمنة التكرار.</span><span class="en">The story of each month: UNIQUE(subscription_id, period_month) makes the nightly job safe to repeat.</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>subscription_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>subscriptions.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"></td><td><code>period_month</code></td><td><code class="ty">text</code></td><td></td><td> <span class="dim">&quot;2026-12&quot;</span></td></tr><tr><td class="tags"><b class="fk">FK</b> <b class="uq">UQ</b></td><td><code>request_id</code></td><td><code class="ty">integer</code></td><td>✓</td><td> → <code>story_requests.id</code> <small>(SET NULL)</small> </td></tr><tr><td class="tags"></td><td><code>status</code></td><td><code class="ty">text</code></td><td></td><td> <small class="dim">default &quot;pending&quot;</small> </td></tr><tr><td class="tags"></td><td><code>created_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>delivered_at</code></td><td><code class="ty">timestamptz</code></td><td>✓</td><td> </td></tr></tbody></table></div><div class="uqrow">UNIQUE (<code>subscriptionId, periodMonth</code>)</div></article></div><h3 class="grp"><span class="ar">الإنتاج</span><span class="en">Production</span></h3><div class="cards"><article class="card" id="t-story_requests"><h4><code>story_requests</code></h4><p class="desc"><span class="ar">طلب «اصنع قصتي»: من هو البطل (طفل أو صف)، أي قالب/راوٍ/موسيقى، والسكريبت المولَّد وحالة خط الإنتاج.</span><span class="en">The "make my story" order: the hero (child or classroom), template / narrator / music, the generated script and the production status.</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>owner_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>users.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>child_id</code></td><td><code class="ty">integer</code></td><td>✓</td><td> → <code>children.id</code> <small>(SET NULL)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>classroom_id</code></td><td><code class="ty">integer</code></td><td>✓</td><td> → <code>classrooms.id</code> <small>(SET NULL)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>template_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>story_templates.id</code> <small>(RESTRICT)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>narrator_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>narrators.id</code> <small>(RESTRICT)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>music_id</code></td><td><code class="ty">integer</code></td><td>✓</td><td> → <code>music_tracks.id</code> <small>(SET NULL)</small> </td></tr><tr><td class="tags"></td><td><code>duration_minutes</code></td><td><code class="ty">integer</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>fields</code></td><td><code class="ty">jsonb</code></td><td></td><td> <small class="dim">default &quot;{}&quot;</small> </td></tr><tr><td class="tags"></td><td><code>dedication</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>script_text</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>locale</code></td><td><code class="ty">text</code></td><td></td><td> <small class="dim">default &quot;ar&quot;</small> </td></tr><tr><td class="tags"></td><td><code>status</code></td><td><code class="ty">text</code></td><td></td><td> <small class="dim">default &quot;draft&quot;</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>credit_id</code></td><td><code class="ty">integer</code></td><td>✓</td><td> → <code>credits.id</code> <small>(SET NULL)</small> </td></tr><tr><td class="tags"></td><td><code>submitted_at</code></td><td><code class="ty">timestamptz</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>created_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>updated_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr></tbody></table></div></article><article class="card" id="t-stories"><h4><code>stories</code></h4><p class="desc"><span class="ar">القصة النهائية: ملف صوتي خاص + غلاف + حالة النشر.</span><span class="en">The finished story: private audio file + cover + publication status.</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="fk">FK</b> <b class="uq">UQ</b></td><td><code>request_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>story_requests.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>owner_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>users.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>child_id</code></td><td><code class="ty">integer</code></td><td>✓</td><td> → <code>children.id</code> <small>(SET NULL)</small> </td></tr><tr><td class="tags"></td><td><code>title</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>audio_path</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>duration_seconds</code></td><td><code class="ty">integer</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>cover_path</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>cover_style</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>status</code></td><td><code class="ty">text</code></td><td></td><td> <small class="dim">default &quot;pending_review&quot;</small> </td></tr><tr><td class="tags"></td><td><code>published_at</code></td><td><code class="ty">timestamptz</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>created_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>updated_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr></tbody></table></div></article><article class="card" id="t-quality_reviews"><h4><code>quality_reviews</code></h4><p class="desc"><span class="ar">سجل مراجعات الجودة (سكريبت/صوت) — يُضاف إليه فقط ولا يُعدَّل.</span><span class="en">Quality-review log (script / audio) — append-only.</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>request_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>story_requests.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>reviewer_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>users.id</code> <small>(RESTRICT)</small> </td></tr><tr><td class="tags"></td><td><code>stage</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>verdict</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>note</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>created_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr></tbody></table></div></article></div><h3 class="grp"><span class="ar">التسليم والتقييم</span><span class="en">Delivery & feedback</span></h3><div class="cards"><article class="card" id="t-print_cards"><h4><code>print_cards</code></h4><p class="desc"><span class="ar">البطاقة المطبوعة: qr_token عشوائي 128 بت قابل للإبطال، وحالة الطباعة والشحن.</span><span class="en">The printed card: a revocable 128-bit random qr_token, plus print / shipping status.</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>story_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>stories.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>order_item_id</code></td><td><code class="ty">integer</code></td><td>✓</td><td> → <code>order_items.id</code> <small>(SET NULL)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>address_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>shipping_addresses.id</code> <small>(RESTRICT)</small> </td></tr><tr><td class="tags"></td><td><code>quantity</code></td><td><code class="ty">integer</code></td><td></td><td> <small class="dim">default 1</small> </td></tr><tr><td class="tags"><b class="uq">UQ</b></td><td><code>qr_token</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>status</code></td><td><code class="ty">text</code></td><td></td><td> <small class="dim">default &quot;awaiting_payment&quot;</small> </td></tr><tr><td class="tags"></td><td><code>tracking_no</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>scan_count</code></td><td><code class="ty">integer</code></td><td></td><td> <small class="dim">default 0</small> </td></tr><tr><td class="tags"></td><td><code>last_scanned_at</code></td><td><code class="ty">timestamptz</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>revoked_at</code></td><td><code class="ty">timestamptz</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>created_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>updated_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr></tbody></table></div></article><article class="card" id="t-story_shares"><h4><code>story_shares</code></h4><p class="desc"><span class="ar">رابط مشاركة عائلي (للأجداد) يُخزَّن مجزّأً وينتهي ويمكن سحبه.</span><span class="en">Family share link (grandparents), stored hashed, expiring and revocable.</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>story_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>stories.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>created_by_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>users.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"><b class="uq">UQ</b></td><td><code>token_hash</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>expires_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>revoked_at</code></td><td><code class="ty">timestamptz</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>play_count</code></td><td><code class="ty">integer</code></td><td></td><td> <small class="dim">default 0</small> </td></tr><tr><td class="tags"></td><td><code>created_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr></tbody></table></div></article><article class="card" id="t-listening_events"><h4><code>listening_events</code></h4><p class="desc"><span class="ar">سجل الاستماع: ماذا يعيد الطفل سماعه؟ يغذّي اختيار قصة الشهر ويقاوم الملل.</span><span class="en">Listening log: what does the child replay? Feeds the monthly pick and fights boredom.</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>story_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>stories.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>child_id</code></td><td><code class="ty">integer</code></td><td>✓</td><td> → <code>children.id</code> <small>(SET NULL)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>user_id</code></td><td><code class="ty">integer</code></td><td>✓</td><td> → <code>users.id</code> <small>(SET NULL)</small> </td></tr><tr><td class="tags"></td><td><code>via</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>seconds</code></td><td><code class="ty">integer</code></td><td></td><td> <small class="dim">default 0</small> </td></tr><tr><td class="tags"></td><td><code>created_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr></tbody></table></div></article><article class="card" id="t-reviews"><h4><code>reviews</code></h4><p class="desc"><span class="ar">تقييم الأهل (1-5) لقصة؛ تقييم واحد لكل مستخدم لكل قصة.</span><span class="en">Parent rating (1-5) of a story; one rating per user per story.</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>story_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>stories.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>user_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>users.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>narrator_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>narrators.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"></td><td><code>rating</code></td><td><code class="ty">integer</code></td><td></td><td> <span class="dim">1..5</span></td></tr><tr><td class="tags"></td><td><code>comment</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>created_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr></tbody></table></div><div class="uqrow">UNIQUE (<code>storyId, userId</code>)</div></article></div><h3 class="grp"><span class="ar">المدارس</span><span class="en">Schools</span></h3><div class="cards"><article class="card" id="t-organizations"><h4><code>organizations</code></h4><p class="desc"><span class="ar">مدرسة أو حضانة؛ تبدأ pending حتى يوافق المدير.</span><span class="en">A school or nursery; starts as pending until an admin approves.</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>owner_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>users.id</code> <small>(RESTRICT)</small> </td></tr><tr><td class="tags"></td><td><code>name</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>type</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>city</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>country</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>status</code></td><td><code class="ty">text</code></td><td></td><td> <small class="dim">default &quot;pending&quot;</small> </td></tr><tr><td class="tags"></td><td><code>created_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr></tbody></table></div></article><article class="card" id="t-classrooms"><h4><code>classrooms</code></h4><p class="desc"><span class="ar">صفوف المؤسسة.</span><span class="en">Classrooms of an organization.</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b></td><td><code>id</code></td><td><code class="ty">serial</code></td><td></td><td> </td></tr><tr><td class="tags"><b class="fk">FK</b></td><td><code>organization_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>organizations.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"></td><td><code>name</code></td><td><code class="ty">text</code></td><td></td><td> </td></tr><tr><td class="tags"></td><td><code>grade</code></td><td><code class="ty">text</code></td><td>✓</td><td> </td></tr><tr><td class="tags"></td><td><code>created_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr></tbody></table></div></article><article class="card" id="t-classroom_stories"><h4><code>classroom_stories</code></h4><p class="desc"><span class="ar">جدول وسيط M:N: القصة الواحدة تُسند لعدة صفوف.</span><span class="en">Junction table M:N: one story can be assigned to many classes.</span></p>
+<div class="scroll"><table class="cols" dir="ltr"><thead><tr><th></th><th>column</th><th>type</th><th>null</th><th>references / notes</th></tr></thead><tbody><tr><td class="tags"><b class="pk">PK</b> <b class="fk">FK</b></td><td><code>classroom_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>classrooms.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"><b class="pk">PK</b> <b class="fk">FK</b></td><td><code>story_id</code></td><td><code class="ty">integer</code></td><td></td><td> → <code>stories.id</code> <small>(CASCADE)</small> </td></tr><tr><td class="tags"></td><td><code>assigned_at</code></td><td><code class="ty">timestamptz</code></td><td></td><td> </td></tr></tbody></table></div></article></div></section>
+
+<section id="fks"><h2><span class="ar">جدول العلاقات (المفاتيح الأجنبية)</span><span class="en">Relationship (foreign key) table</span></h2>
+<div class="scroll relwrap"><table dir="ltr"><thead><tr><th>parent (1)</th><th></th><th>child (N) . column</th><th>ON DELETE</th></tr></thead><tbody><tr><td><code>children</code></td><td class="k">M:N</td><td><code>child_interests.child_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>children</code></td><td class="k">1:N</td><td><code>listening_events.child_id</code> <small>(optional)</small></td><td><small>SET NULL</small></td></tr><tr><td><code>children</code></td><td class="k">1:N</td><td><code>order_items.child_id</code> <small>(optional)</small></td><td><small>SET NULL</small></td></tr><tr><td><code>children</code></td><td class="k">1:N</td><td><code>stories.child_id</code> <small>(optional)</small></td><td><small>SET NULL</small></td></tr><tr><td><code>children</code></td><td class="k">1:N</td><td><code>story_requests.child_id</code> <small>(optional)</small></td><td><small>SET NULL</small></td></tr><tr><td><code>children</code></td><td class="k">1:N</td><td><code>subscriptions.child_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>classrooms</code></td><td class="k">M:N</td><td><code>classroom_stories.classroom_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>classrooms</code></td><td class="k">1:N</td><td><code>story_requests.classroom_id</code> <small>(optional)</small></td><td><small>SET NULL</small></td></tr><tr><td><code>credits</code></td><td class="k">1:N</td><td><code>story_requests.credit_id</code> <small>(optional)</small></td><td><small>SET NULL</small></td></tr><tr><td><code>gift_cards</code></td><td class="k">1:N</td><td><code>credits.gift_card_id</code> <small>(optional)</small></td><td><small>SET NULL</small></td></tr><tr><td><code>interests</code></td><td class="k">M:N</td><td><code>child_interests.interest_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>music_tracks</code></td><td class="k">1:N</td><td><code>story_requests.music_id</code> <small>(optional)</small></td><td><small>SET NULL</small></td></tr><tr><td><code>music_tracks</code></td><td class="k">1:N</td><td><code>subscriptions.music_id</code> <small>(optional)</small></td><td><small>SET NULL</small></td></tr><tr><td><code>narrators</code></td><td class="k">1:N</td><td><code>reviews.narrator_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>narrators</code></td><td class="k">1:N</td><td><code>story_requests.narrator_id</code></td><td><small>RESTRICT</small></td></tr><tr><td><code>narrators</code></td><td class="k">1:N</td><td><code>subscriptions.narrator_id</code> <small>(optional)</small></td><td><small>SET NULL</small></td></tr><tr><td><code>order_items</code></td><td class="k">1:N</td><td><code>credits.order_item_id</code> <small>(optional)</small></td><td><small>SET NULL</small></td></tr><tr><td><code>order_items</code></td><td class="k">1:N</td><td><code>gift_cards.order_item_id</code> <small>(optional)</small></td><td><small>SET NULL</small></td></tr><tr><td><code>order_items</code></td><td class="k">1:N</td><td><code>print_cards.order_item_id</code> <small>(optional)</small></td><td><small>SET NULL</small></td></tr><tr><td><code>orders</code></td><td class="k">1:N</td><td><code>order_items.order_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>orders</code></td><td class="k">1:N</td><td><code>payments.order_id</code></td><td><small>RESTRICT</small></td></tr><tr><td><code>organizations</code></td><td class="k">1:N</td><td><code>classrooms.organization_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>pricing_plans</code></td><td class="k">1:N</td><td><code>gift_cards.plan_id</code></td><td><small>RESTRICT</small></td></tr><tr><td><code>pricing_plans</code></td><td class="k">1:N</td><td><code>order_items.plan_id</code></td><td><small>RESTRICT</small></td></tr><tr><td><code>pricing_plans</code></td><td class="k">1:N</td><td><code>subscriptions.plan_id</code></td><td><small>RESTRICT</small></td></tr><tr><td><code>shipping_addresses</code></td><td class="k">1:N</td><td><code>order_items.address_id</code> <small>(optional)</small></td><td><small>SET NULL</small></td></tr><tr><td><code>shipping_addresses</code></td><td class="k">1:N</td><td><code>print_cards.address_id</code></td><td><small>RESTRICT</small></td></tr><tr><td><code>stories</code></td><td class="k">M:N</td><td><code>classroom_stories.story_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>stories</code></td><td class="k">1:N</td><td><code>listening_events.story_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>stories</code></td><td class="k">1:N</td><td><code>order_items.story_id</code> <small>(optional)</small></td><td><small>SET NULL</small></td></tr><tr><td><code>stories</code></td><td class="k">1:N</td><td><code>print_cards.story_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>stories</code></td><td class="k">1:N</td><td><code>reviews.story_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>stories</code></td><td class="k">1:N</td><td><code>story_shares.story_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>story_categories</code></td><td class="k">1:N</td><td><code>story_templates.category_id</code></td><td><small>RESTRICT</small></td></tr><tr><td><code>story_categories</code></td><td class="k">1:N</td><td><code>subscriptions.category_id</code> <small>(optional)</small></td><td><small>SET NULL</small></td></tr><tr><td><code>story_requests</code></td><td class="k">1:N</td><td><code>quality_reviews.request_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>story_requests</code></td><td class="k">1:1</td><td><code>stories.request_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>story_requests</code></td><td class="k">1:1</td><td><code>subscription_deliveries.request_id</code> <small>(optional)</small></td><td><small>SET NULL</small></td></tr><tr><td><code>story_templates</code></td><td class="k">1:N</td><td><code>story_requests.template_id</code></td><td><small>RESTRICT</small></td></tr><tr><td><code>subscriptions</code></td><td class="k">1:N</td><td><code>subscription_deliveries.subscription_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>users</code></td><td class="k">1:N</td><td><code>children.owner_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>users</code></td><td class="k">1:N</td><td><code>credits.user_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>users</code></td><td class="k">1:N</td><td><code>gift_cards.purchaser_id</code></td><td><small>RESTRICT</small></td></tr><tr><td><code>users</code></td><td class="k">1:N</td><td><code>gift_cards.redeemed_by_id</code> <small>(optional)</small></td><td><small>SET NULL</small></td></tr><tr><td><code>users</code></td><td class="k">1:N</td><td><code>listening_events.user_id</code> <small>(optional)</small></td><td><small>SET NULL</small></td></tr><tr><td><code>users</code></td><td class="k">1:1</td><td><code>narrators.user_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>users</code></td><td class="k">1:N</td><td><code>notifications.user_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>users</code></td><td class="k">1:N</td><td><code>orders.user_id</code></td><td><small>RESTRICT</small></td></tr><tr><td><code>users</code></td><td class="k">1:N</td><td><code>organizations.owner_id</code></td><td><small>RESTRICT</small></td></tr><tr><td><code>users</code></td><td class="k">1:N</td><td><code>password_resets.user_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>users</code></td><td class="k">1:N</td><td><code>quality_reviews.reviewer_id</code></td><td><small>RESTRICT</small></td></tr><tr><td><code>users</code></td><td class="k">1:N</td><td><code>reviews.user_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>users</code></td><td class="k">1:N</td><td><code>sessions.user_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>users</code></td><td class="k">1:N</td><td><code>shipping_addresses.user_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>users</code></td><td class="k">1:N</td><td><code>stories.owner_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>users</code></td><td class="k">1:N</td><td><code>story_requests.owner_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>users</code></td><td class="k">1:N</td><td><code>story_shares.created_by_id</code></td><td><small>CASCADE</small></td></tr><tr><td><code>users</code></td><td class="k">1:N</td><td><code>subscriptions.user_id</code></td><td><small>CASCADE</small></td></tr></tbody></table></div></section>
+
+<section id="states"><h2><span class="ar">آلات الحالات</span><span class="en">State machines</span></h2>
+<div class="scroll"><table><thead><tr><th><span class="ar">العمود</span><span class="en">Column</span></th><th><span class="ar">المسار الطبيعي</span><span class="en">Main path</span></th><th><span class="ar">انتقالات أخرى</span><span class="en">Other transitions</span></th></tr></thead><tbody><tr><td><code>story_requests.status</code></td><td dir="ltr"><b>draft → script_review → recording → audio_review → ready</b></td><td dir="ltr"><small>recording ⇠ audio_review (رفض الصوت / audio rejected) · draft/script_review/recording → cancelled (يُرجع الرصيد / credit refunded)</small></td></tr><tr><td><code>orders.status</code></td><td dir="ltr"><b>pending → paid</b></td><td dir="ltr"><small>pending → failed / cancelled · paid → refunded</small></td></tr><tr><td><code>subscriptions.status</code></td><td dir="ltr"><b>active ⇄ paused</b></td><td dir="ltr"><small>active/paused → cancelled (cancel_at_period_end) · → expired</small></td></tr><tr><td><code>print_cards.status</code></td><td dir="ltr"><b>awaiting_payment → queued → printed → shipped → delivered</b></td><td dir="ltr"><small>→ cancelled</small></td></tr><tr><td><code>gift_cards.status</code></td><td dir="ltr"><b>active → redeemed</b></td><td dir="ltr"><small>active → expired / cancelled</small></td></tr><tr><td><code>stories.status</code></td><td dir="ltr"><b>pending_review → published</b></td><td dir="ltr"><small>pending_review → rejected → (new upload) pending_review</small></td></tr><tr><td><code>organizations.status</code></td><td dir="ltr"><b>pending → active</b></td><td dir="ltr"><small>active ⇄ suspended</small></td></tr></tbody></table></div>
+<div class="note"><span class="ar">كل انتقال هو <code>UPDATE … WHERE status = &lt;الحالة المتوقعة&gt;</code>: نقرتان متزامنتان لا تحرّكان السجل مرتين. القيم المسموحة مفروضة في قاعدة البيانات بقيود CHECK (<code>prisma/constraints.sql</code>).</span><span class="en">Every transition is <code>UPDATE … WHERE status = &lt;expected&gt;</code>: two simultaneous clicks cannot move a row twice. Allowed values are enforced by database CHECK constraints (<code>prisma/constraints.sql</code>).</span></div></section>
+
+<section id="swot"><h2><span class="ar">نقاط القوة والضعف ← قرارات التصميم</span><span class="en">Strengths &amp; weaknesses → design decisions</span></h2>
+<p><span class="ar">الملف المرفق يذكر نقاط القوة والضعف لهذا المشروع؛ هذا ما فعلناه بكل نقطة في قاعدة البيانات:</span><span class="en">The brief lists the strengths and weaknesses of this project; here is what we did about each one in the database:</span></p>
+<div class="scroll"><table><thead><tr><th><span class="ar">النقطة (من الملف)</span><span class="en">Point (from the brief)</span></th><th><span class="ar">القرار في التصميم</span><span class="en">Design decision</span></th></tr></thead><tbody><tr><td><span class="ar">قوة: هدية شخصية جداً تدخل قلب العائلة</span><span class="en">Strength: a very personal gift that touches the family</span></td><td><span class="ar">بطاقات الهدايا (gift_cards) + بطاقات QR المطبوعة (print_cards) + إهداء نصي على القصة</span><span class="en">gift_cards + printed QR cards + a dedication inside the story</span></td></tr><tr><td><span class="ar">قوة: إنتاج صوتي منخفض الكلفة نسبياً</span><span class="en">Strength: relatively low-cost audio production</span></td><td><span class="ar">القوالب (story_templates) والمتغيّرات تُملأ آلياً؛ البشر يراجعون فقط</span><span class="en">Templates with automatic placeholders; humans only review</span></td></tr><tr><td><span class="ar">قوة: أتمتة جزء كبير بقوالب جاهزة</span><span class="en">Strength: large part automated with ready templates</span></td><td><span class="ar">محرك السكريبت + المهمة الليلية للاشتراكات + طابور البريد</span><span class="en">Script engine + nightly subscription job + e-mail queue</span></td></tr><tr><td><span class="ar">قوة: تُشارَك على نطاق واسع بين الأهل</span><span class="en">Strength: widely shared among parents</span></td><td><span class="ar">story_shares: روابط مؤقتة قابلة للسحب (للأجداد)</span><span class="en">story_shares: temporary revocable links (grandparents)</span></td></tr><tr><td><span class="ar">ضعف: خصوصية بيانات الأطفال حساسة جداً</span><span class="en">Weakness: children’s data privacy is very sensitive</span></td><td><span class="ar">سنة ميلاد فقط، consent_at إلزامي، ملفات خاصة، رموز مجزّأة، حذف ناعم ثم مسح بعد 30 يوماً</span><span class="en">Birth year only, mandatory consent_at, private files, hashed tokens, soft delete then purge after 30 days</span></td></tr><tr><td><span class="ar">ضعف: تحتاج جودة صوت وكتابة عالية</span><span class="en">Weakness: needs high voice and writing quality</span></td><td><span class="ar">quality_reviews: مراجعتان بشريتان وسجل قرارات؛ reviews: تقييم الأهل يحدّث إحصاءات الراوي</span><span class="en">quality_reviews: two human reviews + log; reviews: parent ratings update narrator stats</span></td></tr><tr><td><span class="ar">ضعف: قد يمل الطفل القالب المتكرر</span><span class="en">Weakness: the child may get bored of a repeating pattern</span></td><td><span class="ar">اختيار قصة الشهر لا يكرر قالباً؛ listening_events تسجل ما يعاد سماعه</span><span class="en">The monthly pick never repeats a template; listening_events records replays</span></td></tr><tr><td><span class="ar">ضعف: المنافسة من قصص مجانية على الإنترنت</span><span class="en">Weakness: competition from free online stories</span></td><td><span class="ar">القيمة في التخصيص والبطاقة المطبوعة والهدية والاشتراك (مصادر دخل متعددة في pricing_plans)</span><span class="en">Value = personalisation, printed card, gift and subscription (several revenue lines in pricing_plans)</span></td></tr></tbody></table></div>
+<div class="note"><span class="ar"><b>كيف تربح الشركة؟</b> سعر القصة الواحدة، الاشتراك الشهري، بطاقات الهدايا، وباقات المدارس والحضانات ← كلها صفوف في <code>pricing_plans</code> وتُباع عبر <code>orders</code>.</span><span class="en"><b>How does the company earn?</b> Single story price, monthly subscription, gift cards and school / nursery packages → all rows of <code>pricing_plans</code>, sold through <code>orders</code>.</span></div></section>
+</main>
+<footer>Hekaya Bismak · 30 tables · 58 foreign keys · generated from prisma/schema.prisma</footer>
+<script>
+function setLang(l){document.body.dataset.lang=l;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';try{localStorage.setItem('lang',l)}catch(e){}}
+if(innerWidth>=800)document.querySelector('.erd').classList.add('fit');
+try{var s=localStorage.getItem('lang'); if(s) setLang(s);}catch(e){}
+</script></body></html>
