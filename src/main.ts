@@ -17,7 +17,15 @@ async function bootstrap() {
   app.set('trust proxy', 1);
 
   app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-  app.enableCors({ origin: process.env.CORS_ORIGINS ? process.env.CORS_ORIGINS.split(',') : true });
+
+  app.enableCors({
+    origin: process.env.CORS_ORIGINS
+      ? process.env.CORS_ORIGINS.split(',').map((origin) => origin.trim())
+      : true,
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
+    credentials: true,
+  });
+
   app.enableShutdownHooks();
 
   app.useGlobalPipes(
@@ -28,6 +36,7 @@ async function bootstrap() {
       transformOptions: { enableImplicitConversion: true },
     }),
   );
+
   // Uniform response/error envelopes for the frontend teams
   app.useGlobalFilters(new AllExceptionsFilter());
   app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)), new ResponseInterceptor());
@@ -50,7 +59,5 @@ async function bootstrap() {
   if (process.env.SWAGGER_ENABLED !== 'false') setupSwagger(app);
 
   const port = Number(process.env.PORT ?? 3000);
-  await app.listen(port);
-  console.log(`Hekaya Bismak API running on http://localhost:${port}  (docs: /docs)`);
-}
-bootstrap();
+  await app.listen(port, '0.0.0.0');
+  console.log
