@@ -36,4 +36,4 @@ EXPOSE 3000
 # 1) create/update the tables (`db push`, because prisma/migrations is generated on your machine, see README)
 # 2) apply prisma/constraints.sql (CHECK rules + partial unique indexes, idempotent)  3) start the API
 # Once you commit a migrations folder, replace `prisma db push` with `prisma migrate deploy`.
-CMD ["sh", "-c", "npx prisma db push --skip-generate && npm run db:constraints && node dist/main.js"]
+CMD ["sh", "-c", "npx prisma db push --accept-data-loss && npm run start:prod"]
